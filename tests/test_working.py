@@ -18,8 +18,7 @@ with tempfile.TemporaryDirectory() as temp:
     assert '<header class="article-head"><p class="eyebrow">Рабочая подборка</p>' in reader
     assert '<h4>Первая часть</h4>' in reader and '<h4>Вторая часть</h4>' in reader
     assert reader.count('href="#section-')==3, 'internal H4 must not become edition topics'
-    for page in ('index.html','archive.html'):
-        text=(checkout/'_site'/page).read_text()
-        assert f'{slug}.html' in text and 'Рабочая подборка' in text
-        assert text.index('2026-10-25-weekly.html')<text.index(f'{slug}.html'), 'working selection replaced calendar weekly'
+    text=(checkout/'_site/archive-2026-10.html').read_text()
+    assert f'{slug}.html' in text and 'Рабочая подборка' in text
+    assert text.index('2026-10-25-weekly.html')<text.index(f'{slug}.html'), 'working selection replaced calendar weekly'
 print('PASS: working selection is distinct, discoverable and follows calendar weekly')

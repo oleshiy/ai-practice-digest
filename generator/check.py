@@ -81,7 +81,16 @@ def check():
     assert [anchor for anchor, _ in nav] == ['section-5', 'section-2']
     assert 'id="section-1"' in reordered
     pages={p.name:Page(p.read_text()) for p in OUT.glob('*.html')}
-    assert len(pages)==len(EDITIONS)+sum(bool(e.get('redirect_from')) for e in EDITIONS)+3
+    by_month = {}
+    for edition in EDITIONS:
+        month = edition['date'][:7]
+        by_month.setdefault(f'archive-{month}.html', []).append(edition['slug']+'.html')
+    edition_paths = {e['slug']+'.html' for e in EDITIONS}
+    aliases = {e['redirect_from']+'.html' for e in EDITIONS if e.get('redirect_from')}
+    assert set(pages) == edition_paths | aliases | set(by_month) | {'index.html', 'archive.html', '404.html'}
+    for month, editions in by_month.items():
+        assert month in pages['archive.html'].links, month
+        assert [url for url in pages[month].links if url in edition_paths or url in aliases] == editions, month
     for name,page in pages.items():
         assert page.viewport and 'main' in page.ids,name
         assert page.icons==[{'rel':'icon','type':'image/png','sizes':f'{size}x{size}','href':BASE+f'assets/favicon-{size}.png'} for size in (16,32)],name
@@ -131,8 +140,6 @@ def check():
             source_links.extend(LINK.fullmatch(link)[2] for link in links)
         assert all(u in page.links for u in source_links),e['slug']
         assert source_links and len(source_links)<=len(page.links)
-        assert e['slug']+'.html' in pages['index.html'].links,e['slug']
-        assert e['slug']+'.html' in pages['archive.html'].links,e['slug']
     forbidden=r'n8n-ai-digest|/Users/|runtime/monthly|material_id|unit_id|record_hash|github_pat_|ghp_[A-Za-z0-9]{20}|BEGIN .*PRIVATE KEY'
     for folder in [ROOT/'content',OUT]:
         for f in folder.rglob('*'):

@@ -27,10 +27,9 @@ with tempfile.TemporaryDirectory() as temp:
     assert 'http-equiv="refresh" content="0;url=astra-2026-11-09-daily.html"' in alias
     assert 'location.hash' in alias and 'location.replace' in alias
     assert '<link rel="canonical" href="'+build.BASE+'astra-2026-11-09-daily.html"' in alias
-    for name in ('index.html','archive.html'):
-        text=(site/name).read_text()
-        assert 'href="astra-2026-11-09-daily.html"' in text
-        assert 'href="2026-11-09-daily.html"' not in text
+    text=(site/'archive-2026-11.html').read_text()
+    assert 'href="astra-2026-11-09-daily.html"' in text
+    assert 'href="2026-11-09-daily.html"' not in text
     for invalid in ('../escape','https://example.com/redirect','astra-2026-11-09-daily','2026-11-01-weekly'):
         renamed.write_text(original.replace('---\n','---\nredirect_from: '+invalid+'\n',1))
         rejected=run()

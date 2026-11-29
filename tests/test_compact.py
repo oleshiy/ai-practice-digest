@@ -68,7 +68,7 @@ with tempfile.TemporaryDirectory() as temporary:
     site=Path(temporary)/'site'
     shutil.copytree(ROOT,site,ignore=shutil.ignore_patterns('.git','_site','__pycache__'))
     assert run(site,'build.py').returncode==0
-    previous={p.name:p.read_bytes() for p in (site/'_site').glob('*.html') if p.name not in ('index.html','archive.html')}
+    previous={p.name:p.read_bytes() for p in (site/'_site').glob('*.html') if p.name not in ('index.html','archive.html') and not p.name.startswith('archive-')}
     source=site/'content/2026/11/2026-11-11-compact-fixture.md'
     source.write_text(HEADER+BODY)
     result=run(site,'build.py');assert result.returncode==0,result.stderr
@@ -114,7 +114,10 @@ supporting_2: [Первая публикация](https://example.com/first) [О
         assert built.returncode!=0 or run(site,'check.py').returncode!=0,'invalid compact metadata or source accepted'
     source.write_text(HEADER.replace('count: 3\n','')+BODY)
     result=run(site,'build.py');assert result.returncode==0,result.stderr
-    assert '3 находок' in (site/'_site/index.html').read_text()
+    computed=subprocess.check_output([sys.executable, '-c',
+        'from generator.build import EDITIONS; print(next(e["count"] for e in EDITIONS if e["slug"]=="2026-11-11-compact-fixture"))'],
+        cwd=site, text=True)
+    assert computed.strip()=='3', 'omitted count must be derived from compact topics'
     result=run(site,'check.py');assert result.returncode==0,result.stderr
     # Heading-form section labels are also supported; practice remains excluded.
     source.write_text((HEADER+BODY).replace('🔥 **Hot:**','## 🔥 Hot').replace('➡️ **Новости:**','## ➡️ Новости').replace('➡️ **Обсуждения и кейсы:**','## ➡️ Обсуждения и кейсы'))

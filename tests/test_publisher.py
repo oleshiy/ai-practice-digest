@@ -53,6 +53,6 @@ with tempfile.TemporaryDirectory() as temp:
     assert not obsolete.exists(), 'removed pages must disappear on rebuild'
     subprocess.run([sys.executable,'check.py'],cwd=checkout,check=True,capture_output=True,text=True)
     assert (checkout/'_site/2026-09-11-one-file.html').is_file()
-    for page in ('index.html','archive.html'):
-        assert '2026-09-11-one-file.html' in (checkout/'_site'/page).read_text()
+    assert 'archive-2026-09.html' in (output/'archive.html').read_text()
+    assert '2026-09-11-one-file.html' in (output/'archive-2026-09.html').read_text()
 print('PASS: minimal one-file metadata and invalid metadata rejection')
