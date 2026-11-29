@@ -23,6 +23,10 @@
 .release-group time,.release-type {font-size:.86rem;color:var(--muted)}
 .release-group li a {font-size:1.06rem;font-weight:650;line-height:1.4;overflow-wrap:anywhere}
 .release-type {display:block}
+#daily ul {display:flex;flex-wrap:wrap;gap:0 1.3rem}
+#daily li {display:block;border:0;padding:0}
+#daily li a {display:inline-block;min-height:44px;line-height:44px}
+#daily time {color:inherit;font:inherit}
 .latest #weekly {padding:1rem 1.2rem;border-left:3px solid var(--blue);background:var(--wash)}
 .latest #weekly li {padding:0;border:0}
 .latest #weekly h2 {font-size:1.1rem}

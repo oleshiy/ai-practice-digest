@@ -1,6 +1,7 @@
 """The homepage samples each series independently. Month archives stay complete."""
 from html.parser import HTMLParser
 from pathlib import Path
+from xml.etree import ElementTree
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -70,4 +71,31 @@ labeled_short = edition('2027-01-03', 'working', 'brief', 'Короткий не
 assert Sections(render([labeled_short, full])['index.html']).entries == {'weekly': [labeled_short['slug']+'.html']}
 assert Sections(render(daily[:2])['index.html']).entries == {'daily': [row['slug']+'.html' for row in daily[:2]]}
 assert 'archive.html' in render([picks])['index.html']
-print('PASS: independent latest seven daily and one weekly, full/short ties, complete month archives')
+
+
+def daily_dates(body):
+    dates = {}
+    for row in ElementTree.fromstring(body).findall(".//section[@id='daily']/ul/li"):
+        link = row.find('.//a')
+        dates[link.attrib['href']] = ''.join(link.itertext())
+        assert ''.join(row.itertext()) == dates[link.attrib['href']]
+    return dates
+
+
+a = edition('2026-11-09', 'daily')
+a['redirect_from'] = 'astra-2026-11-09-daily'
+k = dict(a, slug='kimi-2026-11-09-daily')
+k.pop('redirect_from')
+newer = edition('2026-11-26', 'daily')
+copies = render([newer, k, a])
+for page in ('index.html', 'archive-2026-11.html'):
+    assert daily_dates(copies[page]) == {
+        newer['slug'] + '.html': '26 ноября',
+        k['slug'] + '.html': '9 ноября (Kimi)',
+        a['slug'] + '.html': '9 ноября (Astra)',
+    }
+assert '31 декабря 2026' in daily_dates(pages['index.html']).values()
+
+unlabeled = [edition('2026-05-01', 'daily', suffix) for suffix in ('first', 'second')]
+assert list(daily_dates(render(unlabeled)['index.html']).values()) == ['1 мая (1)', '1 мая (2)']
+print('PASS: independent latest seven daily and one weekly, complete month archives, unique linked dates')

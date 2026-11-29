@@ -52,12 +52,38 @@ def reading_group(entry):
     return 'selections'
 
 
+def daily_variants(entries):
+    labels = {}
+    for day, same_day in groupby(entries, key=lambda entry: entry['date']):
+        copies = list(same_day)
+        if len(copies) < 2:
+            continue
+        prefixes = []
+        for entry in copies:
+            names = (entry['slug'], entry.get('redirect_from', ''))
+            prefix = next((name.split('-', 1)[0].capitalize() for name in names
+                           if f'-{day}-' in name), '')
+            prefixes.append(prefix)
+        for number, (entry, prefix) in enumerate(zip(copies, prefixes), 1):
+            labels[entry['slug']] = prefix if prefix and prefixes.count(prefix) == 1 else str(number)
+    return labels
+
+
 def release_section(group, entries, *, latest=False):
     title = 'Недельный выпуск' if latest and group == 'weekly' else GROUP_TITLES[group]
     rows = []
+    daily = group == 'daily'
+    variants = daily_variants(entries) if daily else {}
+    show_year = latest and (not daily or len({entry['date'][:4] for entry in entries}) > 1)
     for entry in entries:
         day = date.fromisoformat(entry['date'])
-        when = f'{day.day} {GENITIVE[day.month-1]}' + (f' {day.year}' if latest else '')
+        when = f'{day.day} {GENITIVE[day.month-1]}' + (f' {day.year}' if show_year else '')
+        if daily:
+            variant = variants.get(entry['slug'])
+            suffix = f' ({escape(variant)})' if variant else ''
+            rows.append(f'<li><a href="{escape(entry["slug"], quote=True)}.html">'
+                        f'<time datetime="{day.isoformat()}">{when}</time>{suffix}</a></li>')
+            continue
         label = (f'<span class="release-type">{escape(entry["label"])}</span>'
                  if group == 'selections' or (group == 'weekly' and entry['type'] == 'working') else '')
         rows.append(f'<li><time datetime="{day.isoformat()}">{when}</time>'
