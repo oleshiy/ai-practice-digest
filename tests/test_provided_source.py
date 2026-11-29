@@ -1,12 +1,11 @@
 """Only the explicitly supplied OpenAI email can be published without a public URL."""
 from pathlib import Path
-from html.parser import HTMLParser
 import shutil
 import subprocess
 import sys
 import tempfile
 
-ROOT=Path(__file__).resolve().parent
+ROOT=Path(__file__).resolve().parents[1]
 TITLE='OpenAI удвоила лимиты Work и Codex в Pro и готовит общий бюджет использования'
 SHORT_TITLE='OpenAI удвоила лимиты Work и Codex в Pro'
 SUPPLEMENT_URLS=[
@@ -55,24 +54,12 @@ provided_source: openai-pro-email-2026-11-01
 
 SHORT_READER=READER.replace('type: weekly','type: working').replace(TITLE,SHORT_TITLE).replace(NOTE+'\n\n##',NOTE+'\n\nДополнительные сведения: '+SUPPLEMENT+'\n\n##').replace('2. '+SHORT_TITLE+'. '+NOTE,'2. '+SHORT_TITLE+'. '+NOTE+' · '+SUPPLEMENT)
 
-class FindingLinks(HTMLParser):
-    def __init__(self,text):
-        super().__init__();self.inside=False;self.heading=False;self.links=[];self.sources=[];self.feed(text)
-    def handle_starttag(self,tag,attrs):
-        attrs=dict(attrs)
-        if tag=='article' and attrs.get('class')=='finding':self.inside=True;self.sources.append(attrs['data-source'])
-        if tag=='h2' and self.inside:self.heading=True
-        if tag=='a' and self.heading:self.links.append(attrs['href'])
-    def handle_endtag(self,tag):
-        if tag=='h2':self.heading=False
-        if tag=='article':self.inside=False
-
 def run(site,name):
     return subprocess.run([sys.executable,name],cwd=site,capture_output=True,text=True)
 
 with tempfile.TemporaryDirectory() as temporary:
     site=Path(temporary)/'site'
-    shutil.copytree(ROOT,site,ignore=shutil.ignore_patterns('.git','_site','__pycache__','content','comparisons','findings'))
+    shutil.copytree(ROOT,site,ignore=shutil.ignore_patterns('.git','_site','__pycache__','content'))
     (site/'content').mkdir()
     legacy=site/'content/2026-10-31-daily.md'
     legacy.write_text('---\ndate: 2026-10-31\ntype: daily\ntitle: Прежний выпуск\n---\n# Прежний выпуск\n\n## Новости\n\n### [Прежняя тема](https://example.com/legacy)\n\nМатериал.\n')
@@ -82,18 +69,11 @@ with tempfile.TemporaryDirectory() as temporary:
     reader.write_text(READER)
     built=run(site,'build.py');assert built.returncode==0,built.stderr
     accepted=run(site,'check.py');assert accepted.returncode==0,accepted.stderr
-    archive=FindingLinks((site/'_site/findings.html').read_text())
-    assert archive.links==['https://example.com/public','2026-11-01-weekly.html#section-3','https://example.com/legacy'], 'email must remain a finding linked to its precise local topic'
-    assert archive.sources==['example.com','Письмо OpenAI','example.com'], 'email must have an honest source label'
-    assert NOTE in (site/'_site/findings.html').read_text(), 'archive must retain the source limitation'
     assert (site/'_site/2026-10-31-daily.html').read_bytes()==previous, 'neighboring edition changed'
     full_html=(site/'_site/2026-11-01-weekly.html').read_bytes()
     short=site/'content/2026-11-01-weekly-short.md';short.write_text(SHORT_READER)
     built=run(site,'build.py');assert built.returncode==0,built.stderr
     accepted=run(site,'check.py');assert accepted.returncode==0,accepted.stderr
-    archive=FindingLinks((site/'_site/findings.html').read_text())
-    assert archive.links==['https://example.com/public','2026-11-01-weekly.html#section-3','2026-11-01-weekly-short.html#section-3','https://example.com/legacy'], 'short email must use its local topic, never the API credits URL'
-    assert archive.sources==['example.com','Письмо OpenAI','Письмо OpenAI','example.com']
     assert (site/'_site/2026-11-01-weekly.html').read_bytes()==full_html, 'full weekly HTML changed'
     short_invalid=[
         ('short wrong slug',SHORT_READER,'2026-11-02-weekly-short'),
@@ -148,4 +128,4 @@ with tempfile.TemporaryDirectory() as temporary:
     reader.write_text(READER.replace('provided_source: openai-pro-email-2026-11-01\n','').replace('### '+TITLE,'### [Вторая тема](https://example.com/second)').replace('2. '+TITLE+'. '+NOTE,'2. [Вторая тема](https://example.com/second)'))
     assert run(site,'build.py').returncode==0
     ordinary=run(site,'check.py');assert ordinary.returncode==0,ordinary.stderr
-print('PASS: exact full/short supplied-email contracts; local archive anchors/source; 32 invalid cases rejected; normal releases and full/neighboring HTML preserved')
+print('PASS: exact full/short supplied-email contracts; 32 invalid cases rejected; normal releases and full/neighboring HTML preserved')

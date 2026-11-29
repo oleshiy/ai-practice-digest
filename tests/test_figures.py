@@ -3,9 +3,10 @@ import unittest
 import tempfile
 import hashlib
 from pathlib import Path
+import sys
 from unittest.mock import patch
-import build
-from archive_page import findings
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from generator import build
 
 IMAGE='assets/memcurrent-architecture.png'
 class Figures(unittest.TestCase):
@@ -39,10 +40,4 @@ class Figures(unittest.TestCase):
                     digest=hashlib.sha256(contents.encode()).hexdigest()[:12]
                     rendered=build.frame('Title','Description','Body','test.html')
                     self.assertIn('href="assets/style.css?v='+digest+'"',rendered)
-    def test_archive_omits_figure_syntax(self):
-        result=findings([{'date':'2026-10-25','slug':'test','title':'test','body':'### Title\n![Фото](%s)\nПодпись: [Image credit](https://wrong.example)\nText.\nИсточник: [Article](https://correct.example)'%IMAGE}])
-        self.assertEqual(result[0]['url'],'https://correct.example')
-        self.assertNotIn('![',result[0]['body'])
-        self.assertNotIn('Подпись:',result[0]['body'])
-
 if __name__=='__main__':unittest.main()

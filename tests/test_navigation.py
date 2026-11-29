@@ -34,27 +34,12 @@ class ReaderOrder(HTMLParser):
         if self.in_toc_link:self.toc_labels.append(text)
 
 
-class ArchiveFindings(HTMLParser):
-    def __init__(self,text):
-        super().__init__();self.in_finding=False;self.in_heading=False;self.urls=[];self.feed(text)
-
-    def handle_starttag(self,tag,attributes):
-        attributes=dict(attributes)
-        if tag=='article' and attributes.get('class')=='finding':self.in_finding=True
-        if tag=='h2' and self.in_finding:self.in_heading=True
-        if tag=='a' and self.in_heading:self.urls.append(attributes['href'])
-
-    def handle_endtag(self,tag):
-        if tag=='h2':self.in_heading=False
-        if tag=='article':self.in_finding=False
-
-
 def build(checkout):
     result=subprocess.run([sys.executable,'build.py'],cwd=checkout,capture_output=True,text=True)
     assert result.returncode==0, result.stderr
 
 
-original=Path(__file__).resolve().parent
+original=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as temp:
     checkout=Path(temp)/'site'
     shutil.copytree(original,checkout,ignore=shutil.ignore_patterns('.git','_site','__pycache__'))
@@ -99,26 +84,10 @@ with tempfile.TemporaryDirectory() as temp:
     assert rendered.split('<article class="prose">',1)[1].split('</article>',1)[0]==prior_article, 'section navigation must not change article content or source links'
     for slug,content in prior.items():
         assert (checkout/'_site'/(slug+'.html')).read_bytes()==content, f'prior edition changed by section navigation: {slug}'
-    story_urls=[f'https://example.com/navigation-fixture/story-{n}' for n in range(50)]
-    practice_urls=[f'https://example.com/navigation-fixture/practice-{n}' for n in range(3)]
-    archive_body='---\n# Проверка навигации\n\n## Главное\n\n'
-    archive_body+='\n'.join(f'### [Сюжет {n}]({url})\n\nОпыт компании.\n' for n,url in enumerate(story_urls[:-1]))
-    archive_body+='\n## Что из этого применить в платформе\n\n'
-    archive_body+='\n'.join(f'### Практическая группа {n}\n\n**Предложение.** [Опора]({url})\n' for n,url in enumerate(practice_urls))
-    archive_body+='\n## Коротко\n\n### Последний сюжет\n\n[Источник]('+story_urls[-1]+')\n'
-    for practice_heading in ['Что из этого применить в платформе', 'Что можно внедрить за две недели']:
-        for toc_mode,expected_urls in [('plain',story_urls[:-1]+practice_urls+story_urls[-1:]),('sections',story_urls)]:
-            source.write_text(header+'navigation: top\ntoc: '+toc_mode+'\n'+archive_body.replace('Что из этого применить в платформе', practice_heading))
-            build(checkout)
-            urls=ArchiveFindings((checkout/'_site'/'findings.html').read_text()).urls
-            fixture_urls=[url for url in urls if url.startswith('https://example.com/navigation-fixture/')]
-            assert fixture_urls==expected_urls, f'{toc_mode}: archive must retain all 50 story H3, but exclude practice groups only with section navigation'
-    for slug,content in prior.items():
-        assert (checkout/'_site'/(slug+'.html')).read_bytes()==content, f'prior edition changed by practice groups: {slug}'
     source.write_text(header+'toc: typo\n'+body)
     rejected=subprocess.run([sys.executable,'build.py'],cwd=checkout,capture_output=True,text=True)
     assert rejected.returncode!=0 and 'invalid toc' in rejected.stderr, 'unsupported TOC mode accepted'
     source.write_text(header+'navigation: typo\n'+body)
     rejected=subprocess.run([sys.executable,'build.py'],cwd=checkout,capture_output=True,text=True)
     assert rejected.returncode!=0 and 'invalid navigation' in rejected.stderr, 'unsupported navigation accepted'
-print('PASS: opt-in navigation reading order, H2-only sections, preserved article, 50 stories without practice groups, legacy archive, prior editions and metadata validation')
+print('PASS: opt-in navigation reading order, H2-only sections, preserved article, prior editions and metadata validation')

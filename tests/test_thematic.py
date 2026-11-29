@@ -5,7 +5,7 @@ import subprocess
 import sys
 import tempfile
 
-ROOT=Path(__file__).resolve().parent
+ROOT=Path(__file__).resolve().parents[1]
 READER='''---
 date: 2026-10-18
 type: weekly
@@ -43,7 +43,7 @@ def run(folder,name):
 
 with tempfile.TemporaryDirectory() as temporary:
     site=Path(temporary)/'site'
-    shutil.copytree(ROOT,site,ignore=shutil.ignore_patterns('.git','_site','__pycache__','content','comparisons'))
+    shutil.copytree(ROOT,site,ignore=shutil.ignore_patterns('.git','_site','__pycache__','content'))
     (site/'content').mkdir()
     legacy=site/'content/2026-10-17-legacy-weekly.md'
     legacy.write_text('---\ndate: 2026-10-17\ntype: weekly\ntitle: Прежний формат\ncount: 1\ndetails: 1\nshorts: 0\n---\n# Прежний формат\n\n## Материал\n\n[Источник](https://example.com/legacy)\n\n## Что из этого применить в платформе\n\nПроверить в пилоте.\n\n## Все находки выпуска\n\n1. [Материал](https://example.com/legacy)\n')

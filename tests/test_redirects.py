@@ -1,7 +1,8 @@
 """Renamed releases remain one edition and keep old deep links working."""
 from pathlib import Path
 import re, shutil, subprocess, sys, tempfile
-import build
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from generator import build
 
 with tempfile.TemporaryDirectory() as temp:
     checkout=Path(temp)/'site'
@@ -30,15 +31,11 @@ with tempfile.TemporaryDirectory() as temp:
         text=(site/name).read_text()
         assert 'href="astra-2026-11-09-daily.html"' in text
         assert 'href="2026-11-09-daily.html"' not in text
-    for invalid in ('../escape','https://example.com/redirect','astra-2026-11-09-daily','2026-11-01-weekly','comparison-2026-09-28-blind-b'):
+    for invalid in ('../escape','https://example.com/redirect','astra-2026-11-09-daily','2026-11-01-weekly'):
         renamed.write_text(original.replace('---\n','---\nredirect_from: '+invalid+'\n',1))
         rejected=run()
         assert rejected.returncode!=0,invalid
     renamed.write_text(original)
-    collision=content/'comparison-2026-09-28-blind-b.md'
-    renamed.rename(collision)
-    assert run().returncode!=0, 'edition collides with comparison'
-    collision.rename(renamed)
     renamed.rename(content/'invalid-prefix!.md')
     assert run().returncode!=0
 rendered,_=build.markdown('# Выпуск\n\n## Практика\n\n### Первая\n\n### Вторая\n\n## Безопасность\n\n### Тема\n',reserved_heading_ids=(4,5))

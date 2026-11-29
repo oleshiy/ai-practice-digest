@@ -3,7 +3,6 @@ import re
 
 MARKER='openai-pro-email-2026-11-01'
 NOTE='Источник — письмо OpenAI получателю Pro, предоставлено пользователем 1 ноября; дата отправки и публичная ссылка неизвестны.'
-SOURCE='Письмо OpenAI'
 ALLOWLIST={
     '2026-11-01-weekly':{
         'type':'weekly',

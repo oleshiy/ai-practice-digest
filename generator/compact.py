@@ -44,7 +44,7 @@ def render_sources(links, inline):
 
 
 def compact_outline(text, finding_ids=None):
-    """Keep paragraph text intact; derive titles from its first complete sentence."""
+    """Identify sections, paragraph anchors and source URLs for compact editions."""
     lines=text.splitlines();i=0;section='';sections=[];paragraphs={};topics=[];plain_sections=0
     while i<len(lines):
         line=lines[i]
@@ -62,12 +62,9 @@ def compact_outline(text, finding_ids=None):
             paragraph.append(lines[i].strip());i+=1
         value=' '.join(paragraph)
         if not value.startswith('🔹 ') or section in PRACTICE:continue
-        link=LINK.search(value)
-        if not link:raise ValueError('compact topic requires a public source link')
-        visible=re.sub(r'[`*]','',LINK.sub(lambda match:match[1],value[2:])).strip()
-        title=re.split(r'[.!?]+(?:\s|$)',visible,maxsplit=1)[0].strip()
-        topic={'anchor':'finding-'+str(len(topics)+1),'title':title,'url':link[2],
-               'section':section,'body':value,'urls':list(dict.fromkeys(m[2] for m in LINK.finditer(value)))}
+        urls=list(dict.fromkeys(match[2] for match in LINK.finditer(value)))
+        if not urls:raise ValueError('compact topic requires a public source link')
+        topic={'anchor':'finding-'+str(len(topics)+1),'url':urls[0],'urls':urls}
         paragraphs[start]=topic;topics.append(topic)
     if finding_ids is not None:
         groups = [(value,) if isinstance(value, int) else value for value in finding_ids]

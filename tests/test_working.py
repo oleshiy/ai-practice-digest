@@ -5,7 +5,7 @@ import shutil
 import sys
 import tempfile
 
-original=Path(__file__).resolve().parent
+original=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as temp:
     checkout=Path(temp)/'site'
     shutil.copytree(original,checkout,ignore=shutil.ignore_patterns('.git','_site','__pycache__'))
@@ -18,8 +18,6 @@ with tempfile.TemporaryDirectory() as temp:
     assert '<header class="article-head"><p class="eyebrow">Рабочая подборка</p>' in reader
     assert '<h4>Первая часть</h4>' in reader and '<h4>Вторая часть</h4>' in reader
     assert reader.count('href="#section-')==3, 'internal H4 must not become edition topics'
-    archive=(checkout/'_site'/'findings.html').read_text()
-    assert 'Первый механизм.' in archive and 'Второй механизм.' in archive, 'H4 must retain full topic text in findings'
     for page in ('index.html','archive.html'):
         text=(checkout/'_site'/page).read_text()
         assert f'{slug}.html' in text and 'Рабочая подборка' in text

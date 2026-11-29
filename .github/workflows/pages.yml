@@ -18,17 +18,16 @@ jobs:
         run: |
           python3 build.py
           python3 check.py
-          python3 test_reference_archive.py
-          node test_archive.js
-          node test_releases.js
-          python3 test_publisher.py
-          python3 test_redirects.py
-          python3 test_legacy_anchors.py
-          python3 test_thematic.py
-          python3 test_provided_source.py
-          python3 test_working.py
-          python3 test_figures.py
-          python3 test_compact.py
+          node tests/test_releases.js
+          python3 tests/test_publisher.py
+          python3 tests/test_navigation.py
+          python3 tests/test_redirects.py
+          python3 tests/test_legacy_anchors.py
+          python3 tests/test_thematic.py
+          python3 tests/test_provided_source.py
+          python3 tests/test_working.py
+          python3 tests/test_figures.py
+          python3 tests/test_compact.py
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
