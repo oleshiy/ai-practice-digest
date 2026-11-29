@@ -44,8 +44,9 @@ with tempfile.TemporaryDirectory() as temp:
     checkout=Path(temp)/'site'
     shutil.copytree(original,checkout,ignore=shutil.ignore_patterns('.git','_site','__pycache__'))
     build(checkout)
-    prior={p.stem:(checkout/'_site'/(p.stem+'.html')).read_bytes() for p in (checkout/'content').glob('*.md')}
-    source=checkout/'content'/'2026-10-10-navigation-fixture.md'
+    prior={p.stem:(checkout/'_site'/(p.stem+'.html')).read_bytes() for p in (checkout/'content').rglob('*.md')}
+    assert prior, 'expected existing editions for the navigation regression test'
+    source=checkout/'content/2026/10/2026-10-10-navigation-fixture.md'
     header='---\ndate: 2026-10-10\ntype: daily\ntitle: Проверка навигации\n'
     body='---\n# Проверка навигации\n\n## Первая тема\n\nМатериал.\n\n### Вторая тема\n\n[Источник](https://example.com/source)\n'
     source.write_text(header+body)

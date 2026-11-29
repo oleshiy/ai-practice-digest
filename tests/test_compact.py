@@ -69,7 +69,7 @@ with tempfile.TemporaryDirectory() as temporary:
     shutil.copytree(ROOT,site,ignore=shutil.ignore_patterns('.git','_site','__pycache__'))
     assert run(site,'build.py').returncode==0
     previous={p.name:p.read_bytes() for p in (site/'_site').glob('*.html') if p.name not in ('index.html','archive.html')}
-    source=site/'content/2026-11-11-compact-fixture.md'
+    source=site/'content/2026/11/2026-11-11-compact-fixture.md'
     source.write_text(HEADER+BODY)
     result=run(site,'build.py');assert result.returncode==0,result.stderr
     page=(site/'_site/2026-11-11-compact-fixture.html').read_text()

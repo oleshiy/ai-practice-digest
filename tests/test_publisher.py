@@ -8,15 +8,32 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from generator import build
 
 def fixture(folder,name,text):
-    content=folder/'content';content.mkdir(exist_ok=True)
-    (content/name).write_text(text)
+    source = folder / 'content' / name
+    source.parent.mkdir(parents=True, exist_ok=True)
+    source.write_text(text)
+    return source
 
 original=build.ROOT
 with tempfile.TemporaryDirectory() as temp:
     root=Path(temp);build.ROOT=root
-    fixture(root,'2026-09-11-example.md','---\ndate: 2026-09-11\ntype: daily\ntitle: Выпуск\n---\n# Выпуск\n\n## Раздел\n\nТекст.\n')
-    item=build.releases()[0]
+    text = '---\ndate: 2026-09-11\ntype: daily\ntitle: Выпуск\n---\n# Выпуск\n\n## Раздел\n\nТекст.\n'
+    name = '2026-09-11-example.md'
+    source = fixture(root, '2026/09/' + name, text)
+    item = build.releases()[0]
     assert item['label']=='Суточный выпуск' and item['count'] is None and item['window']=='2026-09-11'
+    flat = fixture(root, name, text)
+    try:build.releases()
+    except ValueError as error:assert 'duplicate slug' in str(error)
+    else:raise AssertionError('duplicate slug accepted across directories')
+    source.unlink()
+    assert build.releases() == [item], 'flat releases must retain their metadata and URL'
+    flat.unlink()
+    for misplaced in ('2026/10/', '09/', '2026/09/extra/'):
+        source = fixture(root, misplaced + name, text)
+        try:build.releases()
+        except ValueError as error:assert 'expected directory' in str(error)
+        else:raise AssertionError(f'misplaced edition accepted: {misplaced}')
+        source.unlink()
 with tempfile.TemporaryDirectory() as temp:
     root=Path(temp);build.ROOT=root
     fixture(root,'bad.md','---\ndate: yesterday\ntype: daily\ntitle: Выпуск\n---\n# Выпуск\n')
@@ -27,7 +44,7 @@ build.ROOT=original
 with tempfile.TemporaryDirectory() as temp:
     checkout=Path(temp)/'site'
     shutil.copytree(original,checkout,ignore=shutil.ignore_patterns('.git','_site','__pycache__'))
-    fixture(checkout,'2026-09-11-one-file.md','---\ndate: 2026-09-11\ntype: daily\ntitle: Один файл\n---\n# Один файл\n\n## Раздел\n\nПроверка. [Источник](https://example.com/source)\n')
+    fixture(checkout,'2026/09/2026-09-11-one-file.md','---\ndate: 2026-09-11\ntype: daily\ntitle: Один файл\n---\n# Один файл\n\n## Раздел\n\nПроверка. [Источник](https://example.com/source)\n')
     output=checkout/'_site'
     output.mkdir()
     obsolete=output/'obsolete.html'

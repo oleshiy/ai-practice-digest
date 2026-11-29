@@ -15,7 +15,8 @@ TYPE_ORDER={'weekly':5,'daily':4,'top30':3,'last10':2,'last30':1,'working':0}
 SLUG=re.compile(r'(?:[a-z][a-z0-9]*-)?\d{4}-\d{2}-\d{2}-[a-z0-9-]+')
 def releases():
     result=[];slugs=set()
-    for source in sorted((ROOT/'content').glob('*.md')):
+    content = ROOT / 'content'
+    for source in sorted(content.rglob('*.md')):
         raw=source.read_text()
         if not raw.startswith('---\n'):raise ValueError(f'{source.name}: missing metadata')
         try:header,body=raw[4:].split('\n---\n',1)
@@ -29,8 +30,11 @@ def releases():
         if REQUIRED-meta.keys():raise ValueError(f'{source.name}: missing {sorted(REQUIRED-meta.keys())}')
         if meta['type'] not in TYPES:raise ValueError(f'{source.name}: invalid type')
         if 'format' in meta and (meta['format']!='compact' or meta['type']!='daily'):raise ValueError(f'{source.name}: invalid format (compact requires daily)')
-        try:date.fromisoformat(meta['date'])
+        try:edition_date = date.fromisoformat(meta['date'])
         except ValueError:raise ValueError(f'{source.name}: invalid date')
+        month_dir = content / f'{edition_date.year:04d}' / f'{edition_date.month:02d}'
+        if source.parent not in (content, month_dir):
+            raise ValueError(f'{source.relative_to(content)}: expected directory {month_dir.relative_to(content)}')
         if 'count' in meta and (not meta['count'].isdigit() or int(meta['count'])<1):raise ValueError(f'{source.name}: invalid count')
         if 'navigation' in meta and meta['navigation']!='top':raise ValueError(f'{source.name}: invalid navigation')
         if 'toc' in meta and meta['toc'] not in ('plain','sections'):raise ValueError(f'{source.name}: invalid toc')

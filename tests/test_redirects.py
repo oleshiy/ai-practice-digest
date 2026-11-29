@@ -7,7 +7,7 @@ from generator import build
 with tempfile.TemporaryDirectory() as temp:
     checkout=Path(temp)/'site'
     shutil.copytree(build.ROOT,checkout,ignore=shutil.ignore_patterns('.git','_site','__pycache__'))
-    content=checkout/'content'
+    content=checkout/'content/2026/11'
     old=content/'2026-11-09-daily.md'
     if not old.exists():
         old=content/'astra-2026-11-09-daily.md'
