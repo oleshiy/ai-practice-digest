@@ -1,6 +1,6 @@
-"""Static month archives and the dated fallback for the rolling week."""
+"""Static latest editions and month archives, grouped by reading format."""
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date
 from html import escape
 from itertools import groupby
 
@@ -13,15 +13,6 @@ GENITIVE = ('января', 'февраля', 'марта', 'апреля', 'м�
 def month_name(key):
     year, month = key.split('-')
     return f'{MONTHS[int(month)-1]} {year}'
-
-
-def range_label(first, last):
-    start = str(first.day)
-    if (first.year, first.month) != (last.year, last.month):
-        start += ' ' + GENITIVE[first.month-1]
-    if first.year != last.year:
-        start += ' ' + str(first.year)
-    return f'{start} – {last.day} {GENITIVE[last.month-1]} {last.year} · МСК'
 
 
 def month_link(key, counts, current=None):
@@ -41,38 +32,55 @@ def quick_months(counts, current=None):
     return '<nav class="month-links" aria-label="Выпуски по месяцам">' + ''.join(links) + '</nav>'
 
 
-def day_groups(editions, visible_until=None):
-    sections = []
-    for iso, entries in groupby(editions, key=lambda item: item['date']):
-        day = date.fromisoformat(iso)
-        hidden = ' hidden' if visible_until and day > visible_until else ''
-        rows = []
-        for entry in entries:
-            rows.append(f'<li><a href="{escape(entry["slug"], quote=True)}.html">{escape(entry["title"])}</a>'
-                        f'<span class="release-type">{escape(entry["label"])}</span></li>')
-        sections.append(f'<section class="release-day" data-day="{iso}"{hidden}>'
-                        f'<h2><time datetime="{iso}">{day.day} {GENITIVE[day.month-1]}</time></h2>'
-                        f'<ul>{"".join(rows)}</ul></section>')
-    return ''.join(sections)
+GROUP_TITLES = {
+    'weekly': 'Недельные выпуски',
+    'daily': 'Ежедневные выпуски',
+    'selections': 'Подборки и обзоры',
+}
 
 
-def calendar_pages(editions, today):
-    """Use the release order already established by the source loader."""
+def reading_group(entry):
+    if entry['type'] == 'daily':
+        return 'daily'
+    if entry['type'] == 'weekly':
+        if entry['slug'].endswith('-fortnight') or entry['label'] == 'Две недели':
+            return 'selections'
+        return 'weekly'
+    if entry['type'] == 'working' and (entry['slug'].endswith('-weekly-short')
+                                       or entry['label'] == 'Короткий недельный выпуск'):
+        return 'weekly'
+    return 'selections'
+
+
+def release_section(group, entries, *, latest=False):
+    title = 'Недельный выпуск' if latest and group == 'weekly' else GROUP_TITLES[group]
+    rows = []
+    for entry in entries:
+        day = date.fromisoformat(entry['date'])
+        when = f'{day.day} {GENITIVE[day.month-1]}' + (f' {day.year}' if latest else '')
+        label = (f'<span class="release-type">{escape(entry["label"])}</span>'
+                 if group == 'selections' or (group == 'weekly' and entry['type'] == 'working') else '')
+        rows.append(f'<li><time datetime="{day.isoformat()}">{when}</time>'
+                    f'<div><a href="{escape(entry["slug"], quote=True)}.html">{escape(entry["title"])}</a>'
+                    f'{label}</div></li>')
+    return (f'<section id="{group}" class="release-group" aria-labelledby="{group}-title">'
+            f'<h2 id="{group}-title">{title}</h2><ul>{"".join(rows)}</ul></section>')
+
+
+def calendar_pages(editions):
+    """The loader sorts by date, then type (full weekly before working), then slug."""
     months = defaultdict(list)
+    groups = defaultdict(list)
     for entry in editions:
         months[entry['date'][:7]].append(entry)
+        groups[reading_group(entry)].append(entry)
     counts = {key: len(entries) for key, entries in months.items()}
-    first = today - timedelta(days=6)
-    # Already dated future editions can enter the window while this build is live.
-    candidates = [entry for entry in editions if entry['date'] >= first.isoformat()]
-    has_current = any(entry['date'] <= today.isoformat() for entry in candidates)
-    empty_attr = ' hidden' if has_current else ''
-    home = (f'<main id="main" class="home calendar" data-week>'
-            f'<h1 data-week-heading>Выпуски за семь дней</h1>'
-            f'<p class="date-range" data-week-range>{range_label(first, today)}</p>'
-            f'{quick_months(counts)}{day_groups(candidates, today)}'
-            f'<p class="empty-week" data-week-empty{empty_attr}>За эти семь дней выпусков нет. '
-            f'<a href="archive.html">Выбрать месяц</a></p></main>')
+    latest = ''.join(release_section(group, groups[group][:limit], latest=True)
+                     for group, limit in [('weekly', 1), ('daily', 7)] if group in groups)
+    if not latest:
+        latest = '<p>Ежедневных и недельных выпусков пока нет. <a href="archive.html">Открыть архив</a></p>'
+    home = ('<main id="main" class="home calendar latest"><h1>Последние выпуски</h1>'
+            + quick_months(counts) + latest + '</main>')
     yield 'index.html', 'Практики ИИ', home
 
     years = []
@@ -94,6 +102,16 @@ def calendar_pages(editions, today):
         navigation = ('<nav class="month-neighbors" aria-label="Соседние месяцы">'
                       + ''.join(neighbors) + '</nav>') if neighbors else ''
         title = month_name(key)
+        month_groups = defaultdict(list)
+        for entry in months[key]:
+            month_groups[reading_group(entry)].append(entry)
+        sections = ''.join(release_section(group, month_groups[group])
+                           for group in GROUP_TITLES if group in month_groups)
+        shortcuts = ''
+        if len(month_groups) > 1:
+            links = [f'<a href="#{group}">{heading}</a>'
+                     for group, heading in GROUP_TITLES.items() if group in month_groups]
+            shortcuts = '<nav class="format-links" aria-label="Форматы в этом месяце">' + ''.join(links) + '</nav>'
         yield f'archive-{key}.html', title, (
             f'<main id="main" class="home calendar"><h1>{title}</h1>{quick_months(counts, key)}'
-            f'{day_groups(months[key])}{navigation}</main>')
+            f'{shortcuts}{sections}{navigation}</main>')

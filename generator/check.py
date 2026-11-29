@@ -90,7 +90,13 @@ def check():
     assert set(pages) == edition_paths | aliases | set(by_month) | {'index.html', 'archive.html', '404.html'}
     for month, editions in by_month.items():
         assert month in pages['archive.html'].links, month
-        assert [url for url in pages[month].links if url in edition_paths or url in aliases] == editions, month
+        listed = [url for url in pages[month].links if url in edition_paths or url in aliases]
+        assert sorted(listed) == sorted(editions), month
+    home_editions = [url for url in pages['index.html'].links if url in edition_paths or url in aliases]
+    from .calendar import reading_group
+    expected_home = [e['slug']+'.html' for e in EDITIONS if reading_group(e) == 'weekly'][:1]
+    expected_home += [e['slug']+'.html' for e in EDITIONS if e['type'] == 'daily'][:7]
+    assert home_editions == expected_home, 'incorrect latest editions on homepage'
     for name,page in pages.items():
         assert page.viewport and 'main' in page.ids,name
         assert page.icons==[{'rel':'icon','type':'image/png','sizes':f'{size}x{size}','href':BASE+f'assets/favicon-{size}.png'} for size in (16,32)],name

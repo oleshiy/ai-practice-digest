@@ -8,8 +8,7 @@
 
 .calendar {max-width:1030px;padding-top:2.4rem}
 .calendar h1 {margin:0 0 .3rem}
-.date-range,.release-type,.month-count {color:var(--muted)}
-.date-range {margin:0;font-size:1rem}
+.release-type,.month-count {color:var(--muted)}
 .month-links,.month-neighbors {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
 .calendar > .month-links {margin:1.4rem 0 2rem}
 .month-links a,.month-neighbors a {display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:.35rem .85rem;border:1px solid var(--line);border-radius:.35rem;color:var(--ink);text-decoration:none}
@@ -17,19 +16,24 @@
 .month-links a[aria-current=page] {background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .month-links a[aria-current=page] .month-count {color:inherit}
 .month-count {font-size:.86rem}
-.release-day {display:grid;grid-template-columns:minmax(8rem,1fr) minmax(0,4fr);gap:1.2rem;padding:1.2rem 0;border-top:1px solid var(--line)}
-.release-day h2,.archive-year h2 {font-size:1.25rem;margin:.2rem 0}
-.release-day ul {list-style:none;margin:0;padding:0}
-.release-day li+li {margin-top:.8rem}
-.release-day li a {font-size:1.06rem;font-weight:650;line-height:1.4;overflow-wrap:anywhere}
-.release-type {display:block;font-size:.84rem}
+.release-group {margin:1.65rem 0;scroll-margin-top:1rem}
+.release-group h2,.archive-year h2 {font-size:1.4rem;margin:0 0 .55rem}
+.release-group ul {list-style:none;margin:0;padding:0}
+.release-group li {display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:1rem;align-items:baseline;padding:.65rem 0;border-top:1px solid var(--line)}
+.release-group time,.release-type {font-size:.86rem;color:var(--muted)}
+.release-group li a {font-size:1.06rem;font-weight:650;line-height:1.4;overflow-wrap:anywhere}
+.release-type {display:block}
+.latest #weekly {padding:1rem 1.2rem;border-left:3px solid var(--blue);background:var(--wash)}
+.latest #weekly li {padding:0;border:0}
+.latest #weekly h2 {font-size:1.1rem}
+.format-links {display:flex;flex-wrap:wrap;gap:.35rem 1.2rem;border-bottom:1px solid var(--line)}
+.format-links a {display:inline-flex;align-items:center;min-height:44px;font-size:.9rem}
 .archive-year {margin:1.8rem 0}
 .archive-year h2 {margin-bottom:.6rem}
 .month-neighbors {justify-content:space-between;margin-top:1.2rem}
 .month-neighbors [rel=next] {margin-left:auto}
-.empty-week {padding:1.2rem 0;border-top:1px solid var(--line)}
 @media(max-width:600px) {
-  .release-day {grid-template-columns:1fr;gap:.45rem}
+  .release-group li {grid-template-columns:1fr;gap:.1rem}
   .month-links {gap:.35rem}
   .month-links a {padding:.25rem .6rem}
 }

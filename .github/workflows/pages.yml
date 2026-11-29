@@ -19,7 +19,6 @@ jobs:
           python3 build.py
           python3 check.py
           python3 tests/test_calendar.py
-          node tests/test_releases.js
           python3 tests/test_publisher.py
           python3 tests/test_navigation.py
           python3 tests/test_redirects.py
