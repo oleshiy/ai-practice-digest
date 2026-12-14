@@ -1,7 +1,8 @@
 """Check publication boundaries, complete lists and local navigation."""
 from pathlib import Path
 from html.parser import HTMLParser
-from urllib.parse import urlsplit,unquote
+from urllib.parse import urljoin,urlsplit,unquote
+from .handbook import INDEX, PATHS, chapters
 import re,struct
 from .provided_source import provided_source,provided_topic,NOTE
 from .compact import LINK, compact_outline
@@ -80,14 +81,23 @@ def check():
     reordered, nav = markdown('## Первая\n### Вторая', heading_ids=(5, 2), reserved_heading_ids=(1,))
     assert [anchor for anchor, _ in nav] == ['section-5', 'section-2']
     assert 'id="section-1"' in reordered
-    pages={p.name:Page(p.read_text()) for p in OUT.glob('*.html')}
+    pages={p.relative_to(OUT).as_posix():Page(p.read_text()) for p in OUT.rglob('*.html')}
     by_month = {}
     for edition in EDITIONS:
         month = edition['date'][:7]
         by_month.setdefault(f'archive-{month}.html', []).append(edition['slug']+'.html')
     edition_paths = {e['slug']+'.html' for e in EDITIONS}
     aliases = {e['redirect_from']+'.html' for e in EDITIONS if e.get('redirect_from')}
-    assert set(pages) == edition_paths | aliases | set(by_month) | {'index.html', 'archive.html', '404.html'}
+    handbook_paths = {path + 'index.html' for path in PATHS}
+    assert set(pages) == edition_paths | aliases | set(by_month) | handbook_paths | {'index.html', 'archive.html', '404.html'}
+    assert INDEX in pages['index.html'].links
+    for chapter in chapters(ROOT):
+        assert chapter.slug + '/' in pages[INDEX + 'index.html'].links
+        name = INDEX + chapter.slug + '/index.html'
+        links = pages[name].links
+        assert '../' in links and pages[name].sections, name
+        sources = re.findall(r'\]\((https?://[^\s)]+)\)', chapter.body)
+        assert any(not url.startswith(BASE) for url in sources) and all(url in links for url in sources), name
     for month, editions in by_month.items():
         assert month in pages['archive.html'].links, month
         listed = [url for url in pages[month].links if url in edition_paths or url in aliases]
@@ -105,14 +115,18 @@ def check():
             assert FIGURE.fullmatch('![image]('+src+')') and image.get('alt'),(name,image)
             original=figure_asset(src);assert (OUT/src).read_bytes()==original.read_bytes(),(name,src)
         for link in page.links:
-            u=urlsplit(link.removeprefix(BASE))
-            if u.scheme:
-                assert u.scheme in ('https','http') and u.netloc and not u.username,link
+            u=urlsplit(link)
+            if u.scheme and not link.startswith(BASE):
+                assert u.scheme in ('https','http') and u.hostname and u.username is None,link
             else:
                 if FIGURE.fullmatch('![image]('+link+')'):
                     assert (OUT/link).is_file(),(name,link)
                     continue
-                target=u.path or ('index.html' if link.startswith(BASE) else name)
+                resolved = urljoin(BASE + name, link)
+                assert resolved.startswith(BASE), (name, link)
+                target = urlsplit(resolved.removeprefix(BASE)).path
+                if not target or target.endswith('/'):
+                    target += 'index.html'
                 assert target in pages,(name,link)
                 if u.fragment:assert unquote(u.fragment) in pages[target].ids,(name,link)
     for e in EDITIONS:
@@ -147,7 +161,7 @@ def check():
         assert all(u in page.links for u in source_links),e['slug']
         assert source_links and len(source_links)<=len(page.links)
     forbidden=r'n8n-ai-digest|/Users/|runtime/monthly|material_id|unit_id|record_hash|github_pat_|ghp_[A-Za-z0-9]{20}|BEGIN .*PRIVATE KEY'
-    for folder in [ROOT/'content',OUT]:
+    for folder in [ROOT/'content',ROOT/'handbook',OUT]:
         for f in folder.rglob('*'):
             if f.is_file() and f.suffix!='.png':assert not re.search(forbidden,f.read_text()),f
     assert set(p.suffix for p in OUT.rglob('*') if p.is_file())<= {'.html','.css','.js','.png',''}

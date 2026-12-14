@@ -4,6 +4,7 @@ import html,json,re,shutil
 from hashlib import sha256
 from datetime import date
 from .calendar import calendar_pages
+from .handbook import handbook_pages, INDEX as HANDBOOK
 from urllib.parse import urlsplit
 from .compact import compact_outline, parse_finding_ids, supporting_links, render_sources
 ROOT=Path(__file__).resolve().parents[1]
@@ -202,8 +203,38 @@ def markdown(text,*,toc_sections=False,reserved_heading_ids=(),heading_ids=(),co
     return '\n'.join(blocks),toc
 
 def frame(title,description,body,path):
-    style_version=sha256((ROOT/"assets/style.css").read_bytes()).hexdigest()[:12]
-    return '<!doctype html>\n<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+html.escape(title)+' · Практики ИИ</title><meta name="description" content="'+html.escape(description,quote=True)+'"><meta name="color-scheme" content="light"><meta property="og:type" content="article"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="'+html.escape(title,quote=True)+'"><meta property="og:description" content="'+html.escape(description,quote=True)+'"><meta property="og:url" content="'+BASE+path+'"><link rel="canonical" href="'+BASE+path+'"><link rel="icon" type="image/png" sizes="16x16" href="'+BASE+'assets/favicon-16.png"><link rel="icon" type="image/png" sizes="32x32" href="'+BASE+'assets/favicon-32.png"><link rel="stylesheet" href="assets/style.css?v='+style_version+'"></head><body><a class="skip" href="#main">Перейти к содержанию</a><header class="masthead"><a class="brand" href="index.html">Практики <span>ИИ</span></a><nav aria-label="Главная навигация"><a href="archive.html">Выпуски</a><a href="https://github.com/oleshiy/ai-practice-digest">GitHub</a></nav></header>'+body+'<footer><a href="index.html">Практики ИИ</a><p>Опыт компаний, исследования и ограничения. Пересказы со ссылками на источники.</p><a href="archive.html">Все выпуски →</a></footer></body></html>\n'
+    prefix = '../' * path.count('/')
+    def stylesheet(name):
+        version = sha256((ROOT / 'assets' / name).read_bytes()).hexdigest()[:12]
+        return f'<link rel="stylesheet" href="{prefix}assets/{name}?v={version}">'
+
+    styles = stylesheet('style.css')
+    handbook = ''
+    if path.startswith(HANDBOOK):
+        styles += stylesheet('handbook.css')
+    if not path or path.startswith(HANDBOOK):
+        active = ' aria-current="page"' if path == HANDBOOK else ''
+        handbook = f'<a href="{prefix}{HANDBOOK}"{active}>Handbook</a>'
+    return (
+        '<!doctype html>\n<html lang="ru"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<title>{html.escape(title)} · Практики ИИ</title>'
+        f'<meta name="description" content="{html.escape(description)}">'
+        '<meta name="color-scheme" content="light"><meta property="og:type" content="article">'
+        '<meta property="og:locale" content="ru_RU">'
+        f'<meta property="og:title" content="{html.escape(title)}">'
+        f'<meta property="og:description" content="{html.escape(description)}">'
+        f'<meta property="og:url" content="{BASE}{path}"><link rel="canonical" href="{BASE}{path}">'
+        f'<link rel="icon" type="image/png" sizes="16x16" href="{BASE}assets/favicon-16.png">'
+        f'<link rel="icon" type="image/png" sizes="32x32" href="{BASE}assets/favicon-32.png">'
+        f'{styles}</head><body><a class="skip" href="#main">Перейти к содержанию</a>'
+        f'<header class="masthead"><a class="brand" href="{prefix}index.html">Практики <span>ИИ</span></a>'
+        f'<nav aria-label="Главная навигация"><a href="{prefix}archive.html">Выпуски</a>{handbook}'
+        '<a href="https://github.com/oleshiy/ai-practice-digest">GitHub</a></nav></header>'
+        f'{body}<footer><a href="{prefix}index.html">Практики ИИ</a>'
+        '<p>Опыт компаний, исследования и ограничения. Пересказы со ссылками на источники.</p>'
+        f'<a href="{prefix}archive.html">Все выпуски →</a></footer></body></html>\n')
+
 
 def build():
     if OUT.exists():
@@ -212,6 +243,11 @@ def build():
     shutil.copyfile(ROOT/'assets/style.css',OUT/'assets/style.css')
     shutil.copyfile(ROOT/'assets/favicon-32.png',OUT/'assets/favicon-32.png')
     shutil.copyfile(ROOT/'assets/favicon-16.png',OUT/'assets/favicon-16.png')
+    shutil.copyfile(ROOT/'assets/handbook.css',OUT/'assets/handbook.css')
+    for path, title, description, body in handbook_pages(ROOT, markdown, plain_inline):
+        folder = OUT / path
+        folder.mkdir(parents=True)
+        (folder / 'index.html').write_text(frame(title, description, body, path))
     for edition in EDITIONS:
         for line in edition['body'].splitlines():
             image=FIGURE.fullmatch(line)
