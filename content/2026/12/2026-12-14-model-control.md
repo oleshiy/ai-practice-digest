@@ -2,77 +2,83 @@
 date: 2026-12-14
 type: working
 label: Тематический обзор
-title: Усиление контроля над ИИ-моделями. Регулирование, открытые веса и коммерческие лицензии
+title: Усиление контроля над ИИ-моделями
 subtitle: США и Китай, 2 ноября — 14 декабря 2026 года
 window: 2026-11-02..2026-12-14
 toc: sections
 heading_ids: 22,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21
 ---
 
-# Усиление контроля над ИИ-моделями. Регулирование, открытые веса и коммерческие лицензии
+# Усиление контроля над ИИ-моделями
 
 ## TL;DR
 
 **США и Китай, 2 ноября — 14 декабря 2026 года**
 
-- В день выпуска модель не всегда можно запустить на своих серверах. Веса четырёх китайских моделей пришлось ждать от 10 дней до трёх с половиной недель.
-- Лицензии тоже меняются. Для коммерческого использования GLM-5.3 некоторым компаниям нужна проверка у разработчика, а для Step 5 Preview — отдельный договор.
-- В США предлагают проверять передовые модели до выпуска и регистрировать тех, кто скачивает отдельные иностранные модели. Пока это проекты.
+**Открытые модели становятся менее открытыми.** Ещё год назад несколько ведущих китайских разработчиков публиковали веса флагманских моделей в день релиза и распространяли их под лицензиями с минимумом ограничений. Теперь, по данным Artificial Analysis, веса четырёх новых моделей пришлось ждать от 10 дней до трёх с половиной недель. Коммерческое использование всё чаще требует отдельного согласования.
 
-## Китай и открытые веса
+В США Microsoft призывает дать государству право задерживать выпуск самых мощных моделей, если они опасны. В Конгрессе обсуждают обязательное разрешение на выпуск передовых моделей и регистрацию тех, кто скачивает отдельные иностранные модели. Пока это проекты. Новые условия китайских лицензий уже действуют.
 
-### [Веса Kimi K3, Kimi K3.1 Pro, GLM-5.3 и Step 5 Preview стали доступны с задержкой](https://ashutoshai.com/ai-compass/2026/12/11/artificial-analysis-china-open-weights-report/)
+Для компаний, которые рассчитывают на технологическую независимость благодаря открытым моделям, это существенный риск. Сегодня модель работает на ваших серверах, а следующую версию вы, возможно, уже не сможете запустить на прежних условиях.
 
-[Z.ai](https://z.ai/blog/glm-5.4) планирует открыть веса GLM-5.4 после доработки защиты, [MiniMax](https://www.minimax.io/blog/m4) — веса M4 после проверок безопасности. Дат пока нет.
+## Когда можно скачать веса
 
-### [DeepSeek отдельно решает, запускать ли сервис и публиковать ли веса](https://fe-static.deepseek.com/chat/transparency/b1175a43248a48eecf814aea5f31a97ee12a229b3f11fc782d68e3d89424752e.pdf#page=10)
+### [Веса четырёх китайских моделей пришлось ждать до трёх с половиной недель](https://ashutoshai.com/ai-compass/2026/12/11/artificial-analysis-china-open-weights-report/)
 
-Веса [V4.1 Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/LICENSE) компания сразу опубликовала под лицензией MIT.
+В выборке Artificial Analysis — Kimi K3, Kimi K3.1 Pro, GLM-5.3 и Step 5 Preview. [Z.ai](https://z.ai/blog/glm-5.4) и [MiniMax](https://www.minimax.io/blog/m4) пока не назвали дат публикации весов GLM-5.4 и M4.
 
-## Коммерческие лицензии
+### [DeepSeek может запустить сервис, не открывая веса модели](https://fe-static.deepseek.com/chat/transparency/b1175a43248a48eecf814aea5f31a97ee12a229b3f11fc782d68e3d89424752e.pdf#page=10)
 
-### [Для GLM-5.3 Z.ai ввела проверку безопасности](https://huggingface.co/zai-org/GLM-5.3/blob/main/LICENSE)
+Веса [V4.1 Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/LICENSE) компания открыла в день запуска под лицензией MIT.
 
-Проверка нужна перед коммерческим запуском при двух условиях. Хотя бы одна компания в группе предоставляет доступ к моделям как услугу, а выручка группы превышает $10 млрд за любые 12 месяцев подряд. У [GLM-5.2](https://huggingface.co/zai-org/GLM-5.2/blob/main/LICENSE) такого условия нет.
+## Как изменились коммерческие лицензии
 
-### [Для MiniMax M3 важна выручка продуктов на базе модели](https://huggingface.co/MiniMaxAI/MiniMax-M3/blob/main/LICENSE)
+### [GLM-5.2 вышла под MIT. Для GLM-5.3 крупным поставщикам нужна проверка Z.ai](https://huggingface.co/zai-org/GLM-5.3/blob/main/LICENSE)
 
-До $20 млн в год включительно достаточно разового уведомления. Если продукты и услуги на базе M3 приносят больше, нужно заранее получить письменное разрешение. В обоих случаях обязательна пометка «Built with MiniMax M3».
+Проверка нужна перед коммерческим запуском, если хотя бы одна компания в группе предоставляет доступ к моделям как услугу, а выручка группы превышает $10 млрд за любые 12 месяцев подряд. Новые условия сами по себе не означают отмены [лицензии GLM-5.2](https://huggingface.co/zai-org/GLM-5.2/blob/main/LICENSE).
 
-### [Step 5 Preview можно использовать внутри компании без отдельного договора](https://huggingface.co/stepfun-ai/Step-5-Preview/blob/main/LICENSE.txt)
+### [Если продукты на базе M3 приносят больше $20 млн в год, нужно письменное разрешение MiniMax](https://huggingface.co/MiniMaxAI/MiniMax-M3/blob/main/LICENSE)
 
-У сторонних пользователей не должно быть доступа даже к ответам модели. Если хотя бы одна компания в группе предоставляет доступ к модели как услугу, порог для всей группы — $20 млн выручки за любые 12 месяцев подряд. При превышении порога для коммерческого использования нужен договор.
+В расчёт входят и услуги. Разрешение нужно получить заранее. При выручке до $20 млн включительно достаточно разового уведомления. Пометка «Built with MiniMax M3» нужна в обоих случаях.
 
-## Предложения в США
+### [Для Step 5 Preview порог в $20 млн считают по выручке всей группы](https://huggingface.co/stepfun-ai/Step-5-Preview/blob/main/LICENSE.txt)
 
-### [Авторы TRACE Act предлагают регистрировать тех, кто публикует и скачивает отдельные иностранные модели](https://www.govinfo.gov/content/pkg/BILLS-119hr11301ih/pdf/BILLS-119hr11301ih.pdf)
+Это касается групп, где хотя бы одна компания предоставляет доступ к модели как услугу. Если за любые 12 месяцев подряд выручка превысила порог, для коммерческого использования Step 5 Preview нужен договор. Есть исключение для внутренней работы, если третьим лицам недоступны даже ответы модели.
 
-### [По проекту SAFE AI Act замечания проверяющих могут задержать публикацию весов](https://sarajacobs.house.gov/imo/media/doc/safe_ai_act.pdf#page=84)
+## Что предлагают в США
 
-### [По проекту MONITOR Act для выпуска передовых моделей понадобятся независимая проверка и разрешение властей](https://www.govinfo.gov/content/pkg/BILLS-119s5856is/xhtml/BILLS-119s5856is.html)
+### [Авторы TRACE Act предлагают проверять почту и телефон тех, кто скачивает отдельные иностранные модели](https://www.govinfo.gov/content/pkg/BILLS-119hr11301ih/pdf/BILLS-119hr11301ih.pdf)
 
-### [Microsoft предлагает дать властям право задерживать выпуск опасных моделей](https://blogs.microsoft.com/blog/2026/12/08/ai-safety-cant-wait/)
+### [Проект SAFE AI Act позволит задержать публикацию весов после замечаний проверяющих](https://sarajacobs.house.gov/imo/media/doc/safe_ai_act.pdf#page=84)
 
-По мнению [Microsoft](https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/msc/documents/presentations/CSR/AI-Safety-Cant-Wait.pdf#page=33), после публикации весов доступ к модели должны контролировать операторы платформ и компании, которые её внедряют.
+Это касается случаев, когда после публикации разработчик уже не сможет остановить использование весов.
 
-## Решения лабораторий
+### [По проекту MONITOR Act для выпуска передовых моделей понадобится разрешение властей](https://www.govinfo.gov/content/pkg/BILLS-119s5856is/xhtml/BILLS-119s5856is.html)
 
-### [Anthropic отложила предобучение следующей модели минимум на шесть недель](https://darioamodei.com/post/we-must-pace-the-frontier-part-2)
+### [Microsoft предлагает дать властям право задерживать опасные релизы и требовать доработок](https://blogs.microsoft.com/blog/2026/12/08/ai-safety-cant-wait/)
 
-### [OpenAI договорилась с четырьмя независимыми командами о проверке моделей](https://openai.com/index/our-first-phase-of-embedded-assessments/)
+В [докладе Microsoft](https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/msc/documents/presentations/CSR/AI-Safety-Cant-Wait.pdf#page=33) разобрано, как сохранить контроль после публикации весов. Платформа может ограничивать доступ агента к данным и инструментам и останавливать его работу.
 
-### [Шесть компаний договорились с Белым домом нанять внешних аудиторов до конца года](https://www.investing.com/news/stock-market-news/us-administration-officials-met-with-signers-ai-accord-on-thursday-5066029)
+## Как лаборатории ограничивают доступ и проверяют модели
 
-### [OpenAI и Anthropic ограничили доступ к результатам исследований в криптографии](https://openai.com/index/joint-statement-recent-advances-cryptography/)
+### [Anthropic отложила предобучение новой модели минимум на шесть недель, чтобы лучше защитить её веса](https://darioamodei.com/post/we-must-pace-the-frontier-part-2)
 
-### [Бывший министр армии США Дэн Дрисколл стал старшим советником OpenAI](https://openai.com/index/dan-driscoll-joins-openai/)
+### [OpenAI даст четырём независимым командам доступ к внутренним моделям для проверки безопасности](https://openai.com/index/our-first-phase-of-embedded-assessments/)
 
-[Defense News US](https://defensenews.us/news/openai-mark-esper-military-ai) сообщило и о приглашении бывшего министра обороны Марка Эспера. Публичного подтверждения от OpenAI найти не удалось.
+### [По соглашению с Белым домом шесть компаний планируют нанять внешних аудиторов до конца года](https://www.investing.com/news/stock-market-news/us-administration-officials-met-with-signers-ai-accord-on-thursday-5066029)
+
+### [OpenAI и Anthropic обсудили с властями США, что раскрывать о слабых местах в шифровании](https://openai.com/index/joint-statement-recent-advances-cryptography/)
+
+Компании ограничили доступ к результатам и усилили защиту моделей. [Криптографы попросили дать исследователям доступ к лучшим моделям](https://cryptography-letter.ai/), чтобы успевать находить и устранять слабые места.
+
+### [Бывший министр армии США Дэн Дрисколл стал советником OpenAI по национальной безопасности](https://openai.com/index/dan-driscoll-joins-openai/)
+
+[Defense News US](https://defensenews.us/news/openai-mark-esper-military-ai) сообщило и о приглашении бывшего министра обороны Марка Эспера. В объявлении OpenAI речь только о Дрисколле. Публичного подтверждения назначения Эспера от компании найти не удалось.
 
 ## Слушания в Конгрессе США
 
-### [10 декабря в Палате представителей обсудили контроль над ИИ-агентами](https://docs.house.gov/Committee/Calendar/ByEvent.aspx?EventID=119635)
+### [10 декабря на слушаниях в Конгрессе представитель CrowdStrike предложил выдавать ИИ-агентам временные права доступа](https://docs.house.gov/meetings/JU/JU03/20261210/119635/HHRG-119-JU03-Wstate-BagleyD-20261210.pdf#page=4)
 
-### [17 декабря в 17:00 мск Сенат обсудит экспортный контроль](https://www.banking.senate.gov/hearings/oversight-of-u-s-export-controls/)
+### [17 декабря в 17:00 мск министр торговли США расскажет Сенату об экспортном контроле](https://www.banking.senate.gov/hearings/oversight-of-u-s-export-controls/)
 
-В тот же день в **19:00 мск** пройдут [слушания о работе центра CAISSI](https://www.appropriations.senate.gov/hearings/a-review-of-the-center-for-advancing-innovation-and-standards-for-super-intelligence), который занимается стандартами ИИ. Голосований по законопроектам в повестках нет.
+В **19:00 мск** директор NIST выступит на [слушаниях о работе центра CAISSI](https://www.appropriations.senate.gov/hearings/a-review-of-the-center-for-advancing-innovation-and-standards-for-super-intelligence), который занимается стандартами ИИ. Голосований по законопроектам в повестках нет.
