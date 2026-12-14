@@ -34,6 +34,17 @@ with tempfile.TemporaryDirectory() as temp:
         except ValueError as error:assert 'expected directory' in str(error)
         else:raise AssertionError(f'misplaced edition accepted: {misplaced}')
         source.unlink()
+    weekly = text.replace('type: daily', 'type: weekly')
+    fixture(root, '2026-09-11-weekly.md', weekly)
+    fixture(root, 'alt-2026-09-11-weekly.md', weekly)
+    releases = build.releases()
+    pages = {name: body for name, _, body in build.calendar_pages(releases)}
+    assert 'href="2026-09-11-weekly.html"' in pages['index.html']
+    assert 'href="alt-2026-09-11-weekly.html"' not in pages['index.html']
+    archive = pages['archive-2026-09.html']
+    assert archive.index('href="2026-09-11-weekly.html"') < archive.index('href="alt-2026-09-11-weekly.html"')
+    fixture(root, 'alt-2026-09-18-weekly.md', weekly.replace('2026-09-11', '2026-09-18'))
+    assert build.releases()[0]['slug'] == 'alt-2026-09-18-weekly'
 with tempfile.TemporaryDirectory() as temp:
     root=Path(temp);build.ROOT=root
     fixture(root,'bad.md','---\ndate: yesterday\ntype: daily\ntitle: Выпуск\n---\n# Выпуск\n')

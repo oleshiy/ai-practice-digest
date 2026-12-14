@@ -94,7 +94,7 @@ def release_section(group, entries, *, latest=False):
 
 
 def calendar_pages(editions):
-    """The loader sorts by date, then type (full weekly before working), then slug."""
+    """The loader puts newer dates first, then full weeks before shorts and primary weeks before variants."""
     months = defaultdict(list)
     groups = defaultdict(list)
     for entry in editions:

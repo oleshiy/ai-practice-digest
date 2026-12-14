@@ -90,7 +90,11 @@ def releases():
             if not SLUG.fullmatch(alias) or alias in slugs or alias in aliases:raise ValueError('invalid or colliding redirect alias')
             aliases.add(alias)
     if not result:raise ValueError('No releases')
-    return sorted(result,key=lambda item:(item['date'],TYPE_ORDER[item['type']],item['slug']),reverse=True)
+    def release_order(item):
+        primary_weekly = item['type'] == 'weekly' and item['slug'] == f"{item['date']}-weekly"
+        return item['date'], TYPE_ORDER[item['type']], primary_weekly, item['slug']
+
+    return sorted(result, key=release_order, reverse=True)
 EDITIONS=releases()
 
 TOKEN=re.compile(r'`([^`]+)`|\[([^\]]+)\]\(([^\s)]+)\)|\*\*(.+?)\*\*')
