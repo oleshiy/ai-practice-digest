@@ -5,9 +5,9 @@ from html import escape
 import re
 
 
-SLUGS = ('recall-eval', 'harnesstax', 'robin')
+SLUGS = ()
 INDEX = 'handbook/'
-PATHS = {INDEX, *(f'{INDEX}{slug}/' for slug in SLUGS)}
+PATHS = {INDEX, *(f'{INDEX}{slug}/' for slug in SLUGS)} if SLUGS else set()
 INTRO = 'Как проверять качество работы агентов и оценивать затраты на их запуск.'
 
 
@@ -70,6 +70,8 @@ def article(entry, book, markdown, plain_inline):
 
 def handbook_pages(root, markdown, plain_inline):
     book = list(chapters(root))
+    if not book:
+        return
     yield INDEX, 'Handbook', INTRO, overview(book)
     for entry in book:
         yield (f'{INDEX}{entry.slug}/', entry.title, entry.description,

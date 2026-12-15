@@ -4,7 +4,7 @@ import html,json,re,shutil
 from hashlib import sha256
 from datetime import date
 from .calendar import calendar_pages
-from .handbook import handbook_pages, INDEX as HANDBOOK
+from .handbook import handbook_pages, INDEX as HANDBOOK, PATHS as HANDBOOK_PATHS
 from urllib.parse import urlsplit
 from .compact import compact_outline, parse_finding_ids, supporting_links, render_sources
 ROOT=Path(__file__).resolve().parents[1]
@@ -212,7 +212,7 @@ def frame(title,description,body,path):
     handbook = ''
     if path.startswith(HANDBOOK):
         styles += stylesheet('handbook.css')
-    if not path or path.startswith(HANDBOOK):
+    if HANDBOOK_PATHS and (not path or path.startswith(HANDBOOK)):
         active = ' aria-current="page"' if path == HANDBOOK else ''
         handbook = f'<a href="{prefix}{HANDBOOK}"{active}>Handbook</a>'
     return (
@@ -243,7 +243,8 @@ def build():
     shutil.copyfile(ROOT/'assets/style.css',OUT/'assets/style.css')
     shutil.copyfile(ROOT/'assets/favicon-32.png',OUT/'assets/favicon-32.png')
     shutil.copyfile(ROOT/'assets/favicon-16.png',OUT/'assets/favicon-16.png')
-    shutil.copyfile(ROOT/'assets/handbook.css',OUT/'assets/handbook.css')
+    if HANDBOOK_PATHS:
+        shutil.copyfile(ROOT/'assets/handbook.css',OUT/'assets/handbook.css')
     for path, title, description, body in handbook_pages(ROOT, markdown, plain_inline):
         folder = OUT / path
         folder.mkdir(parents=True)

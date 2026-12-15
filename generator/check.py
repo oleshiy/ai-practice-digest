@@ -90,7 +90,7 @@ def check():
     aliases = {e['redirect_from']+'.html' for e in EDITIONS if e.get('redirect_from')}
     handbook_paths = {path + 'index.html' for path in PATHS}
     assert set(pages) == edition_paths | aliases | set(by_month) | handbook_paths | {'index.html', 'archive.html', '404.html'}
-    assert INDEX in pages['index.html'].links
+    assert (INDEX in pages['index.html'].links) == bool(handbook_paths)
     for chapter in chapters(ROOT):
         assert chapter.slug + '/' in pages[INDEX + 'index.html'].links
         name = INDEX + chapter.slug + '/index.html'
