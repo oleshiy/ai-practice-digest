@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>HarnessTax</title>
+<style>
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+:root { color-scheme: light; --paper: #fcfaf5; --ink: #232521; --line: #d7d4ca; --accent: #20534b }
+body { margin: 0; padding: 0 clamp(16px,4vw,48px); background: var(--paper); color: var(--ink); font: 16px/1.45 system-ui,sans-serif }
+header,aside,footer,#reading { margin-inline: auto; max-width: 44rem }
+h1,h2,article { font-family: Georgia,'Times New Roman',serif }
+h1 { display: flex; align-items: center; gap: .55em; font-size: clamp(2.15rem,5vw,3rem); letter-spacing: -.035em; line-height: 1.2; margin: .85em 0 .55em }
+h1::before,h1::after { content: ''; flex: 1; height: 1px; background: var(--line) }
+nav,footer { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px }
+button,select,label { font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--line); background: transparent; border-radius: 8px; min-height: 44px }
+button { min-width: 44px; padding: 0 12px }
+button:last-child { margin-left: 8px; padding-inline: 16px }
+button:hover,select:hover,label:hover { border-color: var(--accent) }
+button[aria-pressed=true],label:has(:checked) { background: var(--accent); color: #fff; border-color: var(--accent) }
+:focus-visible,label:has(:focus-visible) { outline: 2px solid #975024; outline-offset: 3px }
+#reading { margin-block: 2rem 2.4rem }
+#reading.pair { max-width: 78rem; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 clamp(24px,6vw,80px); position: relative }
+.pair::before { content: ''; position: absolute; left: 50%; height: 100%; border-left: 1px solid var(--line) }
+select { justify-self: center; max-width: 100%; padding: 0 12px; margin-bottom: 22px }
+article { font-size: clamp(1.15rem,1rem + .45vw,1.35rem); line-height: 1.56; overflow-wrap: anywhere }
+.pair article { grid-row: 2 / span 3; display: grid; grid-template-rows: subgrid; font-size: clamp(1rem,.9rem + .44vw,1.25rem) }
+p { margin: 0; white-space: pre-line }
+p + p { margin-top: 1em }
+h2 { font-size: 1.24em; line-height: 1.25; margin: 1.2em 0 .6em }
+aside,footer { border-top: 1px solid var(--line); padding-block: 1.5rem }
+fieldset { min-width: 0; padding: 0; margin: 0; border: none }
+fieldset + fieldset { margin-top: 1.25em }
+legend { font-weight: 600; padding: 0; margin-bottom: .6em }
+.options { display: grid; grid-template-columns: repeat(4,1fr) 2fr 2fr; gap: 6px }
+label { display: grid; place-items: center; position: relative }
+input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer }
+output:not(:empty) { display: block; margin-top: 1.5rem; padding: 1rem; border-radius: 8px; background: #e7eee8; user-select: all; -webkit-user-select: all }
+footer { gap: .6rem 1.5rem; padding-bottom: 2.4rem }
+a { color: var(--accent); text-underline-offset: .22em; text-decoration-thickness: 1px }
+@media (max-width: 600px) {
+  nav { gap: 5px }
+  button { min-width: 40px; padding: 0 6px }
+  button:last-child { margin-left: 2px; padding-inline: 9px }
+  #reading { margin-block: 1.55rem 1.8rem }
+  .pair article { hyphens: auto; line-height: 1.5 }
+  .pair h2 { font-size: 1.1em }
+  .options { grid-template-columns: repeat(4,1fr) }
+  label:nth-last-child(-n+2) { grid-column: span 2 }
+  footer { font-size: .9rem; column-gap: .9rem }
+}
+@media (max-width: 360px) {
+  body { padding-inline: 12px }
+  button:last-child { padding-inline: 5px; margin-left: 0 }
+  select { padding: 0 4px }
+}
+</style>
+</head>
+<body>
+<header>
+<h1>HarnessTax</h1>
+<nav aria-label="Варианты">
+<button aria-pressed="true">1</button>
+<button aria-pressed="false">2</button>
+<button aria-pressed="false">3</button>
+<button aria-pressed="false">4</button>
+<button aria-pressed="false">Сравнить</button>
+</nav>
+</header>
+<main>
+<div id="reading">
+<select aria-label="Слева" hidden></select>
+<select aria-label="Справа" hidden></select>
+<article aria-label="Вариант 1">
+<p>HarnessTax — исследование влияния обвязки агента для программирования на стоимость запуска и долю успешных попыток. Авторы сравнили Claude Code, Codex CLI и Pi на четырёх бенчмарках с восемью моделями (на Terminal-Bench Science 0.1 — с шестью). В основной серии из 7092 запусков считали только расходы на токены.</p>
+<h2>Основные результаты</h2>
+<div>
+<p>На SWE-bench Lite, Terminal-Bench 2.0 и 4.0 авторы попарно сравнили обвязки при одинаковых моделях и задачах. После поправки Холма стоимость статистически значимо различалась в 37 из 72 сравнений, доля успешных запусков — ни в одном.</p>
+<p>Сопоставимость оценивали отдельно. В 36 из 72 пар 90%-й ДИ разницы целиком укладывался в ±10 п. п. Медианная надбавка к цене запуска в более дешёвой обвязке — 33%.</p>
+<p>На SWE-bench Lite с GPT-5.6 Luna запуск в Claude Code обходился в 5,1 раза дороже, чем в Pi. На вызовы модели субагентами пришлось 72% разницы.</p>
+</div>
+</article>
+<article aria-label="Вариант 2" hidden>
+<p>HarnessTax — исследование влияния среды выполнения агента для программирования на стоимость запуска и долю успешных запусков. Авторы сравнили Claude Code, Codex CLI и Pi при одинаковых моделях и задачах. На SWE-bench Lite, Terminal-Bench 2.0 и 4.0 проверили восемь моделей, на Terminal-Bench Science 0.1 — шесть. Учитывали только стоимость токенов.</p>
+<h2>Основные результаты</h2>
+<div>
+<p>На первых трёх бенчмарках после поправки Холма стоимость статистически значимо различалась в 37 из 72 парных сравнений, доля успешных запусков — ни в одном.</p>
+<p>Отдельно авторы выделили 36 пар из 72, где 90%-й доверительный интервал разницы долей целиком лежал в пределах ±10 п. п. В этих парах медианная доплата к средней стоимости запуска в более дешёвой среде составила 33%.</p>
+<p>На SWE-bench Lite с GPT-5.6 Luna запуск в Claude Code обходился в среднем в 5,1 раза дороже, чем в Pi. На вызовы модели субагентами пришлось 72% разницы.</p>
+</div>
+</article>
+<article aria-label="Вариант 3" hidden>
+<p>HarnessTax — исследование влияния среды выполнения агентов для программирования на стоимость токенов за запуск и долю успешных запусков. В основной серии авторы сравнили Claude Code, Codex CLI и Pi (7092 запуска, восемь моделей, четыре бенчмарка).</p>
+<h2>Основные результаты</h2>
+<div>
+<p>Без Terminal-Bench Science в 36 из 72 попарных сравнений при фиксированной модели доли успешных запусков были близки (90%-й ДИ разницы в пределах ±10 п. п.). В этих парах медиана отношения средних затрат за запуск (дорогая среда / дешёвая) составила 1,33, максимум — 5,1.</p>
+<p>После поправки Холма затраты значимо различались в 37 из 72 сравнений, доли успешных запусков — ни в одном. Среда разработчика модели обходилась дороже Pi в 17 из 21 сравнения.</p>
+<p>Короткие запуски обычно удорожали инструкции и описания инструментов, длинные — накопленный контекст и генерация. На 15 задачах Terminal-Bench 2.0 субагенты в Codex с GPT-5.6 Sol (high) утроили затраты без значимого выигрыша.</p>
+</div>
+</article>
+<article aria-label="Вариант 4" hidden>
+<p>HarnessTax — исследование того, как от среды выполнения агента для программирования зависят расходы на токены и доля успешных запусков. Авторы сравнили Claude Code, Codex CLI и Pi на одинаковых задачах при фиксированной модели. Основной эксперимент охватил восемь моделей, четыре бенчмарка и 7 092 запуска.</p>
+<h2>Основные результаты</h2>
+<div>
+<p>На трёх бенчмарках (SWE-bench Lite, Terminal-Bench 2.0 и 4.0) после поправки Холма статистически значимые различия в стоимости сохранились в 37 из 72 парных сравнений, в доле успешных запусков — ни в одном.</p>
+<p>Сходство проверяли отдельно. В 36 из 72 пар 90%-й ДИ разницы долей успеха целиком уложился в ±10 п. п. Медианная надбавка к стоимости запуска в более дешёвой оболочке составила 33%.</p>
+<p>Максимальный разрыв в этой группе — на SWE-bench Lite. Запуск GPT-5.6 Luna в Claude Code стоил в среднем в 5,1 раза дороже, чем в Pi. На вызовы модели субагентами пришлось 72% разницы.</p>
+</div>
+</article>
+</div>
+<aside>
+<fieldset><legend>Введение</legend><div class="options"></div></fieldset>
+<fieldset><legend>Основные результаты</legend><div class="options"></div></fieldset>
+<output aria-live="polite"></output>
+</aside>
+</main>
+<footer>
+<a href="https://arxiv.org/html/2612.05657v1">Статья</a>
+<a href="https://arxiv.org/html/2612.05657v1#A2.T16">Таблица 16</a>
+<a href="https://arxiv.org/html/2612.05657v1#A2.T31">Таблица 31</a>
+</footer>
+<script>
+const reading = document.querySelector('#reading')
+const articles = [...reading.querySelectorAll('article')]
+const controls = [...document.querySelectorAll('nav button')]
+const sides = [...reading.querySelectorAll('select')]
+const numbers = ['1','2','3','4']
+let active = '1'
+let pair = ['1','2']
+function render() {
+  const compare = active === 'Сравнить'
+  reading.classList.toggle('pair', compare)
+  controls.forEach(button => button.setAttribute('aria-pressed', button.textContent === active))
+  sides.forEach((select, i) => {
+    select.hidden = !compare
+    select.value = pair[i]
+  })
+  articles.forEach((article, i) => {
+    const column = (compare ? pair : [active]).indexOf(numbers[i])
+    article.hidden = column < 0
+    article.style.gridColumn = column < 0 ? '' : String(column + 1)
+  })
+}
+sides.forEach((select, i) => {
+  numbers.forEach(n => select.add(new Option('Вариант ' + n, n)))
+  select.onchange = () => {
+    if (select.value === pair[1-i]) pair[1-i] = pair[i]
+    pair[i] = select.value
+    render()
+  }
+})
+function openView(view) {
+  if (view === 'Сравнить' && active !== view) {
+    pair = [active, pair.find(n => n !== active)]
+  }
+  active = view
+  render()
+}
+controls.forEach(button => button.onclick = () => openView(button.textContent))
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !numbers.includes(event.key)) return
+  event.preventDefault()
+  openView(event.key)
+})
+const groups = [...document.querySelectorAll('fieldset')]
+const answer = document.querySelector('output')
+function updateAnswer() {
+  answer.value = groups.map(group => {
+    const choice = group.querySelector(':checked')
+    if (!choice) return ''
+    const value = numbers.includes(choice.value) ? 'вариант ' + choice.value : choice.value.toLowerCase()
+    return group.querySelector('legend').textContent + ' — ' + value + '.'
+  }).filter(Boolean).join(' ')
+}
+groups.forEach((group,i) => {
+  for (const value of [...numbers,'Ни один','Равноценны']) {
+    const label = document.createElement('label')
+    const input = document.createElement('input')
+    input.type = 'radio'
+    input.name = 'choice' + i
+    input.value = value
+    input.onchange = updateAnswer
+    label.append(input,value)
+    group.querySelector('.options').append(label)
+  }
+})
+render()
+</script>
+</body>
+</html>

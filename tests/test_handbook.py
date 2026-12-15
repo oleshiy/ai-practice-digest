@@ -43,6 +43,12 @@ class Handbook(unittest.TestCase):
         self.assertTrue(all(len(item['c']) == len(item['s']) == 3 for item in data.values()))
         self.assertEqual(data['swe/fable']['c'][0][0], '1.33')
         self.assertEqual(data['tb4/fable']['s'][2][0], '33.3')
+        comparison = (self.out / 'handbook/harnesstax/compare/index.html').read_text()
+        self.assertNotIn('compare/', index + page)
+        self.assertEqual(re.findall(r'<article aria-label="Вариант (\d)"', comparison), list('1234'))
+        self.assertIn("default-src 'none'", comparison)
+        self.assertIn("form-action 'none'", comparison)
+        self.assertNotRegex(comparison, r'<form\b|<script[^>]+src=|fetch\(|XMLHttpRequest|sendBeacon')
 
     def test_empty_handbook_removes_pages_and_navigation(self):
         config = self.root / 'generator/handbook.py'

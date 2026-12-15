@@ -2,7 +2,7 @@
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urljoin,urlsplit,unquote
-from .handbook import INDEX, PATHS, chapters
+from .handbook import INDEX, PATHS, COMPARE_PATH, COMPARE_SOURCE, chapters
 import re,struct
 from .provided_source import provided_source,provided_topic,NOTE
 from .compact import LINK, compact_outline
@@ -108,8 +108,13 @@ def check():
     expected_home += [e['slug']+'.html' for e in EDITIONS if e['type'] == 'daily'][:7]
     assert home_editions == expected_home, 'incorrect latest editions on homepage'
     for name,page in pages.items():
-        assert page.viewport and 'main' in page.ids,name
-        assert page.icons==[{'rel':'icon','type':'image/png','sizes':f'{size}x{size}','href':BASE+f'assets/favicon-{size}.png'} for size in (16,32)],name
+        assert page.viewport,name
+        if name == COMPARE_PATH + 'index.html':
+            assert 'reading' in page.ids and not page.icons, name
+            assert (OUT / name).read_bytes() == (ROOT / COMPARE_SOURCE).read_bytes(), name
+        else:
+            assert 'main' in page.ids,name
+            assert page.icons==[{'rel':'icon','type':'image/png','sizes':f'{size}x{size}','href':BASE+f'assets/favicon-{size}.png'} for size in (16,32)],name
         for image in page.images:
             src=image.get('src','')
             assert FIGURE.fullmatch('![image]('+src+')') and image.get('alt'),(name,image)

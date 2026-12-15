@@ -10,6 +10,10 @@ INDEX = 'handbook/'
 PATHS = {INDEX, *(f'{INDEX}{slug}/' for slug in SLUGS)} if SLUGS else set()
 INTRO = 'Как проверять качество работы агентов и оценивать затраты на их запуск.'
 HARNESS_PATH = INDEX + 'harnesstax/'
+COMPARE_PATH = HARNESS_PATH + 'compare/'
+COMPARE_SOURCE = 'handbook/harnesstax-compare.html'
+if HARNESS_PATH in PATHS:
+    PATHS.add(COMPARE_PATH)
 
 
 @dataclass(frozen=True)

@@ -4,7 +4,8 @@ import html,json,re,shutil
 from hashlib import sha256
 from datetime import date
 from .calendar import calendar_pages
-from .handbook import handbook_pages, HARNESS_PATH, INDEX as HANDBOOK, PATHS as HANDBOOK_PATHS
+from .handbook import (handbook_pages, HARNESS_PATH, COMPARE_PATH, COMPARE_SOURCE,
+                       INDEX as HANDBOOK, PATHS as HANDBOOK_PATHS)
 from urllib.parse import urlsplit
 from .compact import compact_outline, parse_finding_ids, supporting_links, render_sources
 ROOT=Path(__file__).resolve().parents[1]
@@ -253,6 +254,12 @@ def build():
         folder = OUT / path
         folder.mkdir(parents=True)
         (folder / 'index.html').write_text(frame(title, description, body, path))
+    if COMPARE_PATH in HANDBOOK_PATHS:
+        source = ROOT / COMPARE_SOURCE
+        if source.is_symlink() or not source.is_file():
+            raise ValueError('Expected a local HarnessTax comparison')
+        (OUT / COMPARE_PATH).mkdir()
+        shutil.copyfile(source, OUT / COMPARE_PATH / 'index.html')
     for edition in EDITIONS:
         for line in edition['body'].splitlines():
             image=FIGURE.fullmatch(line)
