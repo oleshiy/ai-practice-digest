@@ -5,7 +5,7 @@ from html import escape
 import re
 
 
-SLUGS = ()
+SLUGS = ('harnesstax',)
 INDEX = 'handbook/'
 PATHS = {INDEX, *(f'{INDEX}{slug}/' for slug in SLUGS)} if SLUGS else set()
 INTRO = 'Как проверять качество работы агентов и оценивать затраты на их запуск.'
@@ -55,6 +55,8 @@ def article(entry, book, markdown, plain_inline):
                     for anchor, title in toc)
     others = ''.join(f'<li><a href="../{item.slug}/">{escape(item.title)}</a></li>'
                      for item in book if item != entry)
+    related = ('<nav class="related" aria-label="Другие главы"><h2>Другие главы</h2>'
+               f'<ul>{others}</ul></nav>') if others else ''
     return (
         '<main id="main"><header class="article-head">'
         f'<p class="eyebrow">{escape(entry.topic)}</p><h1>{escape(entry.title)}</h1>'
@@ -62,8 +64,7 @@ def article(entry, book, markdown, plain_inline):
         '<div class="read-layout navigation-top"><aside class="toc" aria-label="Оглавление">'
         f'<details open><summary>В этой главе</summary><ol>{links}</ol></details></aside>'
         f'<article class="prose">{content}</article></div>'
-        '<nav class="related" aria-label="Другие главы"><h2>Другие главы</h2>'
-        f'<ul>{others}</ul></nav>'
+        f'{related}'
         '<div class="after-reading"><a href="../">Все главы Handbook</a>'
         '<a href="#main">К началу ↑</a></div></main>')
 

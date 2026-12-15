@@ -1,5 +1,6 @@
 """Offline regression checks for chapters outside the edition calendar."""
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -24,6 +25,8 @@ class Handbook(unittest.TestCase):
         return subprocess.run([sys.executable, name], cwd=self.root, capture_output=True, text=True)
 
     def test_empty_handbook_removes_pages_and_navigation(self):
+        config = self.root / 'generator/handbook.py'
+        config.write_text(re.sub(r'^SLUGS = .*$', 'SLUGS = ()', config.read_text(), flags=re.M))
         stale = self.out / 'handbook/index.html'
         stale.parent.mkdir(parents=True)
         stale.write_text('old index')
@@ -44,6 +47,7 @@ class Handbook(unittest.TestCase):
         body = next(body for path, _, _, body in handbook_pages(self.root, markdown, plain_inline)
                     if path == 'handbook/sample/')
         self.assertIn('&lt;script&gt;test&lt;/script&gt; и p &lt; 0,001', body)
+        self.assertNotIn('Другие главы', body)
         for invalid in [raw.replace('topic:', 'unknown:'), raw + '\n# Второй заголовок',
                         raw + '\n![Картинка](assets/photo.png)', raw + '\n[x](javascript:bad)']:
             self.source.write_text(invalid)
