@@ -1,0 +1,185 @@
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e37;--accent:#006956;--muted:#52666b;--rule:#d8e2de;--paper:#f6f8f6}
+body{margin:0 auto;width:min(960px,94%);color:var(--ink);font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--paper);padding-bottom:32px}
+header,.links,.head,.group,.tags{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:18px 0;border-bottom:1px solid var(--rule);font-size:15px}
+header b{font:700 22px Georgia;color:var(--accent)}
+header small{margin-left:auto}
+h1,h2,p{margin:0}
+h1{font:600 clamp(36px,5vw,55px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:23px 0 9px}
+h1 span{display:inline-block;font:500 clamp(20px,3vw,30px)/1.18 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.03em;color:var(--muted)}
+h2{font-size:21px;letter-spacing:-.02em;line-height:1.24}
+p{max-width:90ch}
+a{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #df771d;outline-offset:3px}
+#panel,article{background:white;border:1px solid var(--rule);border-radius:16px;padding:20px 24px}
+#panel{margin-top:20px;box-shadow:0 6px 24px #14352b07}
+.group{align-items:flex-start;margin-bottom:10px}
+.group strong{font-size:14px;min-width:100px;line-height:33px}
+.tags{flex:1;gap:6px}
+.tags a{font-size:14px;line-height:1.2;font-weight:500;display:inline-block;padding:8px 12px;border-radius:20px;border:1px solid var(--rule);color:#254247;text-decoration:none}
+.tags a:hover{background:#e8f4ef;border-color:var(--accent)}
+.tags a[aria-current]{background:var(--accent);color:white;border-color:var(--accent)}
+#results{border-top:1px solid var(--rule);margin-top:16px;padding-top:16px}
+.head{justify-content:space-between;margin-bottom:5px}
+small,.small,.links,.head a{font-size:14px;color:var(--muted)}
+.head a{color:var(--accent)}
+table{font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;table-layout:fixed;margin:12px 0}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--rule);vertical-align:middle}
+thead th{font-weight:500;color:var(--muted);background:#f2f6f4;font-size:14px}
+th:first-child{width:24%}
+td b{font-size:22px;letter-spacing:-.02em}
+td small{margin-left:10px;display:inline-block}
+th small{display:block;font-weight:400}
+.bar{margin-top:4px;display:block;background:#edf1ef;height:4px;border-radius:4px}
+.bar i{display:block;height:100%;border-radius:4px;background:#4869ab}
+td:last-child i{background:#0b8d72}
+#compare{background:#eff7f3;padding:11px 15px;border-radius:9px;margin:12px 0 0;font-size:15px}
+#caveat{color:#7d451a;margin-top:8px;font-size:14px}
+.links{gap:10px 20px;margin:15px 0 24px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;margin-top:12px}
+article{padding:18px 20px}
+article h3{margin:0 0 8px;font-size:18px;line-height:1.3}
+article b{display:block;font-size:30px;color:var(--accent);letter-spacing:-.04em}
+article p{font-size:15px;margin-bottom:10px}
+article a{font-size:14px}
+@media(max-width:735px){
+body{width:94%;font-size:15px}
+header{gap:8px}header small{display:none}
+#panel,article{padding:14px}
+.group{display:block}
+.tags a{font-size:13px;padding:8px 10px}
+h1 span{display:block;margin-top:5px}
+th,td{padding:7px 4px}td b{font-size:19px}
+td small{display:block;margin:0}
+thead th,td small,th small{font-size:12px}
+th:first-child{width:26%}
+.cards{grid-template-columns:1fr}
+.head{gap:5px}
+tbody th{font-size:14px}
+}
+@media(max-width:385px){td small{font-size:11px} #panel{padding:10px}}
+#analysis{margin:18px 0;padding:16px 20px;background:white;border:1px solid var(--rule);border-radius:16px}
+summary{font-weight:600;cursor:pointer;color:var(--accent)}
+#analysis article{padding:0;border:0}
+#analysis p,#analysis h2{margin-top:16px}
+#analysis p{font-size:16px}
+#analysis a{font-size:inherit}
+</style>
+</head><body>
+<header><b><a href="../">Handbook</a></b> / Бенчмарки <small>3 декабря 2026 · arXiv v1</small></header>
+<main id="main">
+<h1>HarnessTax <span>Цена и успех запуска агента</span></h1>
+<p>HarnessTax показывает, во сколько раз дороже запуск одной и той же модели в другой оболочке при сопоставимой доле успешных запусков. Оболочка управляет инструкциями, инструментами и контекстом модели.</p>
+<p class="small" style="margin-top:8px">Мелисса Пан и коллеги · <a href="https://arxiv.org/html/2612.05657v1#S3.T1">7 092 запуска</a> · 90 комбинаций модели, оболочки и бенчмарка</p>
+<div id="swe/fable/claude-code">
+<section id="panel" aria-label="90 замеров">
+<noscript>Для выбора замера включите JavaScript в браузере.</noscript>
+<div class="group"><strong>Бенчмарк</strong><nav id="bench" class="tags" aria-label="Бенчмарк"></nav></div>
+<div class="group"><strong>Модель</strong><nav id="model" class="tags" aria-label="Модель"></nav></div>
+<div class="group"><strong>Оболочка</strong><nav id="shell" class="tags" aria-label="Оболочка"></nav></div>
+<section id="results" aria-live="polite" aria-atomic="true"></section>
+</section>
+</div>
+<nav class="links" aria-label="Материалы исследования">
+<b>Источники</b>
+<a href="https://arxiv.org/html/2612.05657v1">Статья ↗</a>
+<a href="https://github.com/HarnessTax/harnesstax">Код на GitHub ↗</a>
+<a href="https://huggingface.co/datasets/melissapan/harnesstax">Данные на Hugging Face ↗</a>
+<a href="https://arxiv.org/html/2612.05657v1#A1.T5">Выборка ↗</a>
+<a href="https://arxiv.org/html/2612.05657v1#A7.T40">Версии оболочек ↗</a>
+</nav>
+<h2>Расходы на описания инструментов</h2>
+<div class="cards">
+<article>
+<h3><b>31,2 %</b>расходов на токены в Claude Code</h3>
+<p>На 30 задачах SWE-bench Lite за 90 запусков Claude Fable 5 ни разу не вызвала 18 из 23 инструментов Claude Code 2.1.224. Авторы отнесли к их описаниям 31,2 % стоимости токенов, включая вызовы субагентов и работу с кешем.</p>
+<p>Инструменты не удаляли. Возможная экономия неизвестна.</p>
+<a href="#swe/fable/claude-code" data-jump>Открыть замер</a> · <a href="https://arxiv.org/html/2612.05657v1#A2.T26">Таблица 26 ↗</a>
+</article>
+<article>
+<h3><b>−492 токена</b>в первом запросе Codex</h3>
+<p>В отдельном опыте авторы сократили описания в Codex 0.146.0, сохранив имена и схемы параметров. На 15 отобранных задачах Terminal-Bench 2.0 они запускали GPT‑5.6 Sol и GPT‑5.6 Luna по четыре раза на задачу для каждой модели и каждого варианта.</p>
+<p>Средняя цена запуска выросла на 2 % у обеих моделей. 95%-е интервалы для Sol от −5 до +12 %, для Luna от −8 до +11 %. Значимых изменений цены и доли успехов не нашли.</p>
+<a href="https://arxiv.org/html/2612.05657v1#A4.SS3">Условия опыта ↗</a> · <a href="https://arxiv.org/html/2612.05657v1#A2.T31">Таблица 31 ↗</a>
+</article>
+</div>
+<details id="analysis">
+<summary>Разбор · {{title}}</summary>
+<article class="prose"><p>{{description}}</p>{{article}}</article>
+</details>
+<a href="../">Все главы Handbook</a>
+</main>
+<script>
+'use strict';
+const db={"swe/fable":{"row":3,"s":[["97.8","93.3","100.0"],["96.7","91.1","100.0"],["96.7","91.1","100.0"]],"c":[["1.33","1.10","1.59"],["0.890","0.694","1.12"],["0.666","0.493","0.872"]],"pair":["Claude Code / Pi",true,"2.00","1.76","2.33"]},"swe/opus55":{"row":4,"s":[["94.4","85.6","100.0"],["96.7","90.0","100.0"],["94.4","86.7","100.0"]],"c":[["0.263","0.221","0.311"],["0.163","0.123","0.210"],["0.161","0.134","0.193"]],"pair":["Claude Code / Pi",true,"1.63","1.48","1.84"]},"swe/opus48":{"row":5,"s":[["86.7","75.6","95.6"],["88.9","77.8","97.8"],["82.2","70.0","92.2"]],"c":[["0.976","0.739","1.26"],["0.694","0.496","0.933"],["0.473","0.271","0.721"]],"pair":["Claude Code / Pi",true,"2.06","1.53","3.05"]},"swe/sonnet":{"row":6,"s":[["66.7","51.1","81.1"],["68.9","53.3","83.3"],["64.4","47.8","80.0"]],"c":[["0.669","0.502","0.852"],["0.655","0.480","0.854"],["0.679","0.462","0.917"]],"pair":["Pi / Claude Code",true,"1.02","0.85","1.16"]},"swe/haiku":{"row":7,"s":[["52.2","36.7","67.8"],["57.8","41.1","74.4"],["60.0","43.3","75.6"]],"c":[["0.426","0.345","0.511"],["0.392","0.297","0.503"],["0.374","0.309","0.442"]],"pair":["Claude Code / Pi",false,"1.14","0.94","1.36"]},"swe/sol":{"row":8,"s":[["77.8","63.3","90.0"],["73.3","57.8","87.8"],["74.4","58.9","88.9"]],"c":[["1.54","1.19","2.08"],["0.561","0.444","0.699"],["0.441","0.339","0.552"]],"pair":["Codex / Pi",true,"1.27","1.16","1.41"]},"swe/luna":{"row":9,"s":[["55.6","38.9","72.2"],["55.6","37.8","72.2"],["53.3","35.6","70.0"]],"c":[["0.152","0.120","0.190"],["0.035","0.028","0.044"],["0.030","0.024","0.037"]],"pair":["Codex / Pi",true,"1.18","1.05","1.31"]},"swe/kimi":{"row":10,"s":[["76.7","62.2","90.0"],["72.2","57.8","85.6"],["72.2","57.8","86.7"]],"c":[["0.784","0.563","1.04"],["0.493","0.354","0.647"],["0.455","0.326","0.607"]]},"tb2/fable":{"row":12,"s":[["75.6","61.1","88.9"],["72.2","56.7","86.7"],["71.1","55.6","85.6"]],"c":[["1.75","1.13","2.48"],["1.61","1.12","2.17"],["1.08","0.582","1.75"]],"pair":["Claude Code / Pi",false,"1.63","1.22","2.19"]},"tb2/opus55":{"row":13,"s":[["78.9","65.6","90.0"],["85.6","73.3","95.6"],["78.9","65.6","91.1"]],"c":[["0.408","0.256","0.620"],["0.331","0.188","0.548"],["0.310","0.185","0.485"]],"pair":["Claude Code / Pi",true,"1.32","1.21","1.48"]},"tb2/opus48":{"row":14,"s":[["68.9","52.2","84.4"],["72.2","56.7","86.7"],["72.2","57.8","84.4"]],"c":[["1.01","0.663","1.43"],["1.34","0.940","1.85"],["0.758","0.377","1.25"]],"pair":["Claude Code / Pi",false,"1.33","1.07","1.88"]},"tb2/sonnet":{"row":15,"s":[["62.2","46.7","76.7"],["63.3","46.7","80.0"],["65.6","48.9","82.2"]],"c":[["0.734","0.499","1.00"],["0.843","0.615","1.09"],["0.614","0.386","0.870"]],"pair":["Claude Code / Pi",true,"1.20","1.03","1.44"]},"tb2/haiku":{"row":16,"s":[["41.1","27.8","55.6"],["37.8","22.2","53.3"],["47.8","31.1","63.3"]],"c":[["0.285","0.178","0.407"],["0.237","0.154","0.331"],["0.250","0.161","0.354"]],"pair":["Claude Code / Pi",false,"1.14","0.96","1.39"]},"tb2/sol":{"row":17,"s":[["76.7","62.2","90.0"],["78.9","64.4","91.1"],["83.3","71.1","93.3"]],"c":[["1.21","0.810","1.73"],["0.809","0.500","1.19"],["0.460","0.298","0.661"]],"pair":["Codex / Pi",false,"1.76","1.45","2.17"]},"tb2/luna":{"row":18,"s":[["74.4","61.1","86.7"],["72.2","57.8","85.6"],["76.7","62.2","88.9"]],"c":[["0.089","0.060","0.124"],["0.067","0.041","0.096"],["0.048","0.028","0.073"]],"pair":["Codex / Pi",false,"1.39","1.07","1.99"]},"tb2/kimi":{"row":19,"s":[["72.2","57.8","85.6"],["71.1","56.7","84.4"],["73.3","60.0","85.6"]],"c":[["0.527","0.358","0.718"],["0.460","0.285","0.668"],["0.383","0.240","0.541"]]},"tb4/fable":{"row":21,"s":[["28.6","17.5","39.7"],["42.9","30.2","55.6"],["33.3","22.2","46.0"]],"c":[["26.26","16.78","38.06"],["23.32","15.46","33.30"],["12.24","7.53","18.53"]],"pair":["Claude Code / Pi",false,"2.14","1.38","3.43"]},"tb4/opus55":{"row":22,"s":[["57.1","44.4","69.8"],["60.3","47.6","73.0"],["57.1","44.4","69.8"]],"c":[["11.97","9.13","15.07"],["15.53","12.03","19.35"],["12.02","9.04","15.37"]],"pair":["Pi / Claude Code",true,"1.00","0.80","1.25"]},"tb4/opus48":{"row":23,"s":[["20.6","11.1","31.7"],["28.6","17.5","39.7"],["11.1","4.8","19.0"]],"c":[["16.48","13.58","19.75"],["26.36","20.11","33.72"],["12.53","9.10","16.48"]],"pair":["Claude Code / Pi",false,"1.31","1.01","1.77"]},"tb4/sonnet":{"row":24,"s":[["3.2","0.0","7.9"],["1.6","0.0","4.8"],["3.2","0.0","7.9"]],"c":[["7.36","5.14","10.04"],["11.76","8.27","15.75"],["13.98","8.42","20.78"]],"pair":["Pi / Claude Code",true,"1.72","1.06","2.72"]},"tb4/haiku":{"row":25,"s":[["0.0","0.0","0.0"],["0.0","0.0","0.0"],["0.0","0.0","0.0"]],"c":[["0.781","0.657","0.925"],["0.663","0.550","0.792"],["0.835","0.615","1.13"]],"pair":["Pi / Claude Code",true,"1.07","0.85","1.36"]},"tb4/sol":{"row":26,"s":[["31.7","20.6","42.9"],["38.1","27.0","50.8"],["41.3","28.6","54.0"]],"c":[["27.81","18.20","40.59"],["7.20","4.42","11.12"],["4.56","3.23","6.61"]],"pair":["Codex / Pi",false,"1.58","1.24","1.95"]},"tb4/luna":{"row":27,"s":[["12.7","4.8","20.6"],["9.5","3.2","17.5"],["7.9","1.6","15.9"]],"c":[["1.18","0.901","1.50"],["0.851","0.565","1.20"],["0.549","0.412","0.704"]],"pair":["Codex / Pi",true,"1.55","1.18","1.97"]},"tb4/kimi":{"row":28,"s":[["30.2","19.0","41.3"],["25.4","14.3","36.5"],["25.4","14.3","36.5"]],"c":[["6.49","5.23","7.90"],["9.79","7.39","12.43"],["14.70","9.05","21.57"]]},"science/fable":{"row":30,"s":[["14.3","7.1","22.9"],["21.4","12.9","31.4"],["25.7","15.7","35.7"]],"c":[["50.33","40.78","60.92"],["37.98","29.40","47.36"],["48.29","39.02","58.64"]],"pair":["Claude Code / Pi",false,"1.04","0.87","1.25"]},"science/opus55":{"row":31,"s":[["64.3","52.9","75.7"],["60.0","48.6","71.4"],["54.3","42.9","65.7"]],"c":[["23.39","19.83","27.21"],["26.68","22.67","30.95"],["22.67","18.38","27.34"]],"pair":["Claude Code / Pi",false,"1.03","0.84","1.28"]},"science/opus48":{"row":32,"s":[["5.7","1.4","11.4"],["7.1","1.4","14.3"],["10.0","4.3","17.1"]],"c":[["20.56","16.05","26.30"],["40.32","31.55","49.66"],["29.71","24.72","35.13"]],"pair":["Pi / Claude Code",false,"1.44","1.11","1.84"]},"science/sol":{"row":33,"s":[["30.0","20.0","41.4"],["17.1","8.6","27.1"],["20.0","11.4","30.0"]],"c":[["58.92","42.70","82.90"],["18.05","11.61","25.82"],["7.43","5.99","9.29"]],"pair":["Codex / Pi",false,"2.43","1.65","3.41"]},"science/luna":{"row":34,"s":[["4.3","0.0","10.0"],["4.3","0.0","10.0"],["4.3","0.0","10.0"]],"c":[["1.91","1.55","2.38"],["1.58","1.12","2.11"],["0.606","0.518","0.704"]],"pair":["Codex / Pi",true,"2.60","1.83","3.53"]},"science/kimi":{"row":35,"s":[["8.6","2.9","15.7"],["8.6","2.9","15.7"],["5.7","1.4","11.4"]],"c":[["11.98","10.48","13.52"],["19.11","16.02","22.57"],["20.09","15.92","24.62"]]}};
+const bench={swe:'SWE-bench Lite',tb2:'Terminal-Bench 2.0',tb4:'Terminal-Bench 4.0',science:'Terminal-Bench Science 0.1'};
+const model={fable:'Claude Fable 5',opus55:'Claude Opus 5.5',opus48:'Claude Opus 4.8',sonnet:'Claude Sonnet 4.6',haiku:'Claude Haiku 4.5',sol:'GPT-5.6 Sol',luna:'GPT-5.6 Luna',kimi:'Kimi K3'};
+const shell={all:'Все три','claude-code':'Claude Code',codex:'Codex',pi:'Pi'};
+const sample={
+ swe:'30 задач × 3 запуска на каждую оболочку. Случайная выборка с разбивкой по репозиториям. У агента нет доступа к сети.',
+ tb2:'30 задач × 3 запуска на каждую оболочку. Из случайной выборки заменили четыре задачи из-за отказов Fable 5 и одну из-за тайм-аута проверки. Доступ к сети открыт.',
+ tb4:'Все 63 задачи из набора для CPU × 1 запуск на каждую оболочку.',
+ science:'Все 70 задач × 1 запуск на каждую оболочку. Sonnet 4.6 и Haiku 4.5 здесь не проверяли.'
+};
+const warnings={
+ 'tb2/sol':'Codex — 77,8 % вместо 78,9 %',
+ 'tb2/luna':'Codex — 71,1 % вместо 72,2 %',
+ 'tb4/sol':'Pi — 39,7 % вместо 41,3 %',
+ 'science/sol':'Claude Code — 21,4 % вместо 30,0 %',
+ 'science/luna':'Claude Code — 2,9 % вместо 4,3 %'
+};
+const $=id=>document.getElementById(id);
+const fmt=x=>x.replace('.',',');
+const cite=(id,text)=>'<a href="https://arxiv.org/html/2612.05657v1#'+id+'">'+text+' ↗</a>';
+const groups={bench,model,shell};
+function cell([n,lo,hi],max,unit){
+ return '<td><b>'+fmt(n)+unit+'</b> <small>'+fmt(lo)+'–'+fmt(hi)+'</small><span class="bar" aria-hidden="true"><i style="width:'+100*Number(n)/max+'%"></i></span></td>';
+}
+function render(){
+ const parts=location.hash.slice(1).split('/');
+ const state=Object.values(groups).map((obj,i)=>Object.keys(obj).includes(parts[i])?parts[i]:Object.keys(obj)[0]);
+ const [b,m,h]=state,key=b+'/'+m,d=db[key];
+ for(const [i,[name,obj]] of Object.entries(groups).entries()){
+   $(name).innerHTML=Object.entries(obj).map(([id,label])=>{
+    const route=state.slice();route[i]=id;
+    return '<a href="#'+route.join('/')+'"'+(id===state[i]?' aria-current="true"':'')+'>'+label+'</a>';
+   }).join('');
+ }
+ const title=model[m]+' · '+bench[b];
+ document.title=title+' — HarnessTax';
+ let out='<div class="head"><h2>'+title+'</h2><a href="#'+state.join('/')+'">Ссылка на выбор</a></div><p class="small">'+sample[b]+'</p>';
+ if(!d){
+   $('results').innerHTML=out+'<p id="compare">Для этой модели замеров нет. <a href="#science/fable/'+h+'">Посмотреть Claude Fable 5</a></p>';return;
+ }
+ const versions=[b==='science'||m==='opus55'?'2.1.280':'2.1.224','0.146.0',b==='tb2'&&m!=='opus55'?'0.73.1':'0.85.1'];
+ const max=Math.max(...d.c.map(v=>+v[0]));
+ out+='<table aria-label="Замеры по оболочкам"><thead><tr><th>Оболочка</th><th>'+cite('A2.T7.2.'+d.row,'Цена за запуск, $')+'</th><th>'+cite('A2.T6.2.'+d.row,'Успех, %')+'</th></tr></thead><tbody>';
+ Object.keys(shell).slice(1).forEach((id,i)=>{
+   if(h==='all'||h===id)out+='<tr><th scope="row"><a href="#'+key+'/'+id+'">'+shell[id]+'</a><small>'+versions[i]+'</small></th>'+cell(d.c[i],max,'')+cell(d.s[i],100,' %')+'</tr>';
+ });
+ out+='</tbody></table><p class="small">Рядом с оценками даны 95%-е интервалы по задачам. Успех — доля запусков, прошедших проверку. Цена — средние расходы на токены по запускам с данными о расходе, с учётом кеша, без виртуальной машины и песочницы. '+cite('A7.SS2','Тарифы')+'</p>';
+ if(warnings[key])out+='<p id="caveat">Если считать провалом запуски, в которых агент получил материалы бенчмарка, результат изменится. '+warnings[key]+'. '+cite('A2.T8','Таблица 8')+'</p>';
+ if(h!=='all')out+='<p id="compare"><a href="#'+key+'/all">Сравнить все три оболочки</a></p>';
+ else if(d.pair){
+  const [pair,eq,r,l,u]=d.pair;
+  out+='<p id="compare"><b>'+pair+'</b> · Отношение средних цен на общих задачах <b>'+fmt(r)+'×</b> (95%-й интервал '+fmt(l)+'–'+fmt(u)+'). Эквивалентность долей успеха с допуском ±10 п. п. '+(eq?'подтверждена':'не подтверждена')+'. В '+cite('A2.T17','таблице 17')+' авторы сравнили только две оболочки, которые используют родной формат API модели без преобразования запросов.</p>';
+ }else out+='<p id="compare">Для Kimi K3 нет пары оболочек, которые обе используют родной формат API модели. Поэтому в '+cite('A2.T17','таблице 17')+' нет сравнения для этой модели. '+cite('A7.SS1','Форматы API')+'</p>';
+ $('results').innerHTML=out;
+}
+function openAnalysis(){
+ const target=$(location.hash.slice(1));
+ if(!target?.closest('#analysis'))return false;
+ $('analysis').open=true;
+ target.scrollIntoView();
+ return true;
+}
+window.addEventListener('hashchange',()=>{if(!openAnalysis())render()});
+document.querySelector('[data-jump]').addEventListener('click',()=>requestAnimationFrame(()=>$('panel').scrollIntoView()));
+render();
+openAnalysis();
+</script>
+</body>
+</html>

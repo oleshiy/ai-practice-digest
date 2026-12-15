@@ -4,7 +4,7 @@ import html,json,re,shutil
 from hashlib import sha256
 from datetime import date
 from .calendar import calendar_pages
-from .handbook import handbook_pages, INDEX as HANDBOOK, PATHS as HANDBOOK_PATHS
+from .handbook import handbook_pages, HARNESS_PATH, INDEX as HANDBOOK, PATHS as HANDBOOK_PATHS
 from urllib.parse import urlsplit
 from .compact import compact_outline, parse_finding_ids, supporting_links, render_sources
 ROOT=Path(__file__).resolve().parents[1]
@@ -215,7 +215,7 @@ def frame(title,description,body,path):
     if HANDBOOK_PATHS and (not path or path.startswith(HANDBOOK)):
         active = ' aria-current="page"' if path == HANDBOOK else ''
         handbook = f'<a href="{prefix}{HANDBOOK}"{active}>Handbook</a>'
-    return (
+    head = (
         '<!doctype html>\n<html lang="ru"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<title>{html.escape(title)} · Практики ИИ</title>'
@@ -227,7 +227,11 @@ def frame(title,description,body,path):
         f'<meta property="og:url" content="{BASE}{path}"><link rel="canonical" href="{BASE}{path}">'
         f'<link rel="icon" type="image/png" sizes="16x16" href="{BASE}assets/favicon-16.png">'
         f'<link rel="icon" type="image/png" sizes="32x32" href="{BASE}assets/favicon-32.png">'
-        f'{styles}</head><body><a class="skip" href="#main">Перейти к содержанию</a>'
+    )
+    if path == HARNESS_PATH:
+        return head + body
+    return (
+        f'{head}{styles}</head><body><a class="skip" href="#main">Перейти к содержанию</a>'
         f'<header class="masthead"><a class="brand" href="{prefix}index.html">Практики <span>ИИ</span></a>'
         f'<nav aria-label="Главная навигация"><a href="{prefix}archive.html">Выпуски</a>{handbook}'
         '<a href="https://github.com/oleshiy/ai-practice-digest">GitHub</a></nav></header>'

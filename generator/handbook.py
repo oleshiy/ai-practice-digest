@@ -1,6 +1,6 @@
 """Reader-facing Handbook chapters, separate from the edition calendar."""
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from html import escape
 import re
 
@@ -9,6 +9,7 @@ SLUGS = ('harnesstax',)
 INDEX = 'handbook/'
 PATHS = {INDEX, *(f'{INDEX}{slug}/' for slug in SLUGS)} if SLUGS else set()
 INTRO = 'Как проверять качество работы агентов и оценивать затраты на их запуск.'
+HARNESS_PATH = INDEX + 'harnesstax/'
 
 
 @dataclass(frozen=True)
@@ -73,7 +74,22 @@ def handbook_pages(root, markdown, plain_inline):
     book = list(chapters(root))
     if not book:
         return
-    yield INDEX, 'Handbook', INTRO, overview(book)
-    for entry in book:
-        yield (f'{INDEX}{entry.slug}/', entry.title, entry.description,
-               article(entry, book, markdown, plain_inline))
+    listings = [
+        replace(entry, topic='Бенчмарки', title='HarnessTax',
+                description='Сравните цену и долю успешных запусков одной модели в Claude Code, Codex и Pi на четырёх бенчмарках.')
+        if entry.slug == 'harnesstax' else entry for entry in book
+    ]
+    yield INDEX, 'Handbook', INTRO, overview(listings)
+    for entry, listing in zip(book, listings):
+        path = f'{INDEX}{entry.slug}/'
+        if path == HARNESS_PATH:
+            template = root / 'generator/harnesstax.html'
+            if template.is_symlink() or not template.is_file():
+                raise ValueError('Expected a local HarnessTax template')
+            content, _ = markdown(entry.body, toc_sections=True)
+            body = (template.read_text().replace('{{title}}', escape(entry.title))
+                    .replace('{{description}}', escape(entry.description))
+                    .replace('{{article}}', content))
+        else:
+            body = article(entry, listings, markdown, plain_inline)
+        yield path, listing.title, listing.description, body
