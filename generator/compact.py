@@ -2,9 +2,14 @@
 import re
 from urllib.parse import urlsplit
 
+TOKEN=re.compile(r'`([^`]+)`|\[([^\]]+)\]\(([^\s)]+)\)|\*\*(.+?)\*\*')
 LINK=re.compile(r'\[([^\]]+)\]\((https?://[^\s)]+)\)')
 SECTION=re.compile(r'^(?:🔥|➡️) \*\*(.+?)\*\*$')
 PRACTICE={'Что из этого применить в платформе','Что можно внедрить за две недели'}
+
+def plain_inline(text):
+    """Keep visible heading labels without links or inline Markdown markers."""
+    return TOKEN.sub(lambda m:m.group(1) if m.group(1) is not None else plain_inline(m.group(2) if m.group(2) is not None else m.group(4)),text)
 
 def parse_finding_ids(value):
     if not re.fullmatch(r'[1-9][0-9]*(?:[+,][1-9][0-9]*)*', value):

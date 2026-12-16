@@ -11,9 +11,24 @@
       edges.get(target).push({other: id, label, incoming: true});
     }
   }
-  // Keep a high-volume measurement series from hiding more specific connections.
-  for (const list of edges.values()) {
-    list.sort((a, b) => (nodes[a.other].kind === 'result') - (nodes[b.other].kind === 'result'));
+  // Internal citations also point to issues. Only anchors on this issue are its stories.
+  function localStory(id, other) {
+    return nodes[other].kind === 'finding' && nodes[other].url?.startsWith(nodes[id].url + '#');
+  }
+  // Keep the issue and original sources visible on the first page of a story.
+  for (const [id, list] of edges) {
+    const priority = ({other}) => {
+      const kind = nodes[other].kind;
+      if (kind === 'edition' && localStory(other, id)) return -2;
+      if (nodes[id].kind === 'finding' && kind === 'source') return -1;
+      return kind === 'result' ? 1 : 0;
+    };
+    if (nodes[id].kind === 'edition') {
+      const position = ({other}) => localStory(id, other) ? nodes[other].position : Infinity;
+      list.sort((a, b) => position(a) - position(b));
+    } else {
+      list.sort((a, b) => priority(a) - priority(b));
+    }
   }
 
   function el(tag, text, cls) {
@@ -29,28 +44,46 @@
     return a;
   }
 
+  const external = url => /^https?:\/\//.test(url);
   function sourceURL(id) {
     const url = nodes[id].url;
-    return url.startsWith('https://') ? url : '../../' + url;
+    return external(url) ? url : '../../' + url;
   }
 
+  const dateLabel = date => date ? date.split('-').reverse().join('.') : '';
+  const domain = node => node.kind === 'source' && external(node.url)
+    ? new URL(node.url).hostname.replace(/^www\./, '') : '';
   function type(id) {
-    const kind = nodes[id].kind;
-    return el('span', kinds[kind], 'kg-type kg-' + kind);
+    const node = nodes[id];
+    const label = [kinds[node.kind], dateLabel(node.date), domain(node)].filter(Boolean).join(' · ');
+    return el('span', label, 'kg-type kg-' + node.kind);
   }
 
   const view = get('view'), canvas = get('canvas'), map = get('map');
-  const filter = get('kind'), trail = get('trail');
+  const filter = get('kind'), near = get('near'), trail = get('trail');
   let current, page = 0, zoom = 1, recent = [], compact;
   const pageSize = () => compact ? 4 : 6;
 
+  function neighborKind(other) {
+    const kind = nodes[other].kind;
+    if (nodes[current].kind === 'edition' && kind === 'finding' && !localStory(current, other)) {
+      return 'citation';
+    }
+    return kind;
+  }
+
   function details() {
     const node = nodes[current], panel = get('detail');
-    panel.replaceChildren(type(current), el('h2', node.title), el('p', node.summary),
-      link('../' + current + '/', 'Открыть карточку →', 'kg-open'));
+    panel.replaceChildren(type(current), el('h2', node.title));
+    if (node.kind === 'edition') {
+      const count = edges.get(current).filter(e => localStory(current, e.other)).length;
+      panel.append(el('strong', 'Сюжеты выпуска · ' + count));
+    }
+    panel.append(el('p', node.summary), link('../' + current + '/', 'Открыть карточку →', 'kg-open'));
     if (node.url) {
       let label = 'Читать в выпуске →';
-      if (node.url.startsWith('https://')) label = 'Источник ↗';
+      if (external(node.url)) label = 'Источник ↗';
+      else if (node.kind === 'edition') label = 'Читать выпуск →';
       else if (/^handbook\/harnesstax\/#[-a-z0-9]+\//.test(node.url)) label = 'Сравнить в HarnessTax →';
       else if (node.url.startsWith('handbook/')) label = 'Читать в Handbook →';
       panel.append(link(sourceURL(current), label));
@@ -59,7 +92,11 @@
       .map(e => e.other).filter(id => nodes[id].kind === 'source' && nodes[id].url));
     if (sources.size) {
       panel.append(el('h3', 'Источники'));
-      for (const id of sources) panel.append(link(sourceURL(id), nodes[id].title + ' ↗'));
+      for (const id of sources) {
+        const row = el('div', '', 'kg-source-row');
+        row.append(link('#' + id, nodes[id].title), link(sourceURL(id), domain(nodes[id]) + ' ↗'));
+        panel.append(row);
+      }
     }
     panel.append(link('#' + current, 'Ссылка на этот узел', 'kg-permalink'));
   }
@@ -113,8 +150,13 @@
   }
 
   function draw() {
-    const all = edges.get(current).filter(e => !filter.value || nodes[e.other].kind === filter.value);
-    const size = pageSize(), first = page * size;
+    const words = normalize(near.value.trim()).split(/\s+/);
+    const all = edges.get(current).filter(({other}) =>
+      (!filter.value || neighborKind(other) === filter.value) &&
+      words.every(word => index.get(other).terms.includes(word)));
+    const size = pageSize();
+    page = Math.max(0, Math.min(page, Math.ceil(all.length / size) - 1));
+    const first = page * size;
     const visible = all.slice(first, first + size);
     const center = card(current);
     map.classList.toggle('kg-compact', compact);
@@ -134,7 +176,8 @@
     cards.forEach((card, i) => connect(center, card, visible[i].incoming));
     get('edges').replaceChildren(...visible.map(lineItem));
     get('count').textContent = all.length ?
-      (first + 1) + '–' + (first + visible.length) + ' из ' + all.length : 'Нет связей';
+      (first + 1) + '–' + (first + visible.length) + ' из ' + all.length :
+      near.value ? 'Нет совпадений' : 'Нет связей';
     get('prev').disabled = page === 0;
     get('next').disabled = first + size >= all.length;
     get('prev').hidden = get('next').hidden = all.length <= size;
@@ -216,10 +259,11 @@
     const [id, end] = location.hash.slice(1).split('~');
     current = edges.has(id) ? id : start;
     recent = [current, ...recent.filter(key => key !== current)].slice(0, 5);
-    const visited = recent.slice(1).filter(key => key !== start);
+    const visited = recent.slice(1).filter(key => key !== start && key !== latest);
     const examples = ['nvidia', 'netflix', 'harnesstax'].filter(key => edges.has(key) && key !== current);
     trail.replaceChildren();
     if (current !== start) trail.append(link('#' + start, 'Обзор'));
+    if (latest && current !== latest) trail.append(link('#' + latest, 'Последний выпуск'));
     if (visited.length || examples.length) trail.append(el('span', visited.length ? 'Недавние' : 'Примеры'));
     for (const key of visited.length ? visited : examples) {
       trail.append(link('#' + key, nodes[key].title));
@@ -227,15 +271,21 @@
     if (id && !edges.has(id)) trail.append(el('span', 'Узел не найден. Открыт обзор.'));
     const counts = new Map();
     for (const {other} of edges.get(current)) {
-      const kind = nodes[other].kind;
+      const kind = neighborKind(other);
       counts.set(kind, (counts.get(kind) || 0) + 1);
     }
     filter.replaceChildren(new Option('Все связи · ' + edges.get(current).length, ''));
-    for (const [kind, n] of counts) filter.add(new Option(kinds[kind] + ' · ' + n, kind));
+    for (const [kind, n] of counts) {
+      const label = kind === 'citation' ? 'Из других выпусков' : kinds[kind];
+      filter.add(new Option(label + ' · ' + n, kind));
+    }
     const saved = history.state;
     page = 0;
+    near.hidden = edges.get(current).length <= 4;
+    near.value = '';
     if (saved?.id === current) {
       filter.value = saved.filter;
+      near.value = saved.query || '';
       page = Math.floor(saved.offset / pageSize());
     }
     connection(end);
@@ -258,10 +308,11 @@
   get('fit').onclick = () => setZoom(1);
   function setPage(value) {
     page = value;
-    history.replaceState({id: current, filter: filter.value, offset: page * pageSize()}, '');
+    history.replaceState({id: current, filter: filter.value, query: near.value, offset: page * pageSize()}, '');
     draw();
   }
   filter.onchange = () => setPage(0);
+  near.oninput = () => setPage(0);
   get('prev').onclick = () => setPage(page - 1);
   get('next').onclick = () => setPage(page + 1);
 
@@ -274,31 +325,70 @@
   };
 
   const normalize = value => value.toLocaleLowerCase('ru').replaceAll('ё', 'е');
-  const index = ids.map(id => {
-    const {title, aliases = [], kind} = nodes[id];
-    return {id, title: normalize(title), terms: normalize([title, ...aliases, kinds[kind], id].join(' '))};
-  });
-  function bindSearch(box, href) {
+  const index = new Map(), totals = new Map();
+  for (const id of ids) {
+    const {title, aliases = [], kind, date, section, url} = nodes[id];
+    const terms = [title, ...aliases, kinds[kind], id, date, dateLabel(date), section, url];
+    if (kind === 'finding') terms.push('новость новости');
+    index.set(id, {title: normalize(title), terms: normalize(terms.join(' '))});
+    totals.set(kind, (totals.get(kind) || 0) + 1);
+  }
+  const sorted = ids.slice().sort((a, b) => (nodes[b].date || '').localeCompare(nodes[a].date || ''));
+  const latest = sorted.find(id => nodes[id].kind === 'edition');
+  const scope = get('scope');
+  scope.add(new Option('Все типы · ' + ids.length, ''));
+  for (const kind of new Set(['edition', 'finding', 'source', ...totals.keys()])) {
+    if (totals.has(kind)) scope.add(new Option(kinds[kind] + ' · ' + totals.get(kind), kind));
+  }
+
+  function bindSearch(box, href, kindSelect) {
     const query = box.querySelector('input'), options = box.querySelector('.kg-options');
     function search() {
       const text = normalize(query.value.trim());
-      options.hidden = !text;
-      if (!text) return;
+      const kind = kindSelect?.value;
+      options.hidden = !text && !kind;
+      if (options.hidden) return;
       const words = text.split(/\s+/);
-      const results = index.filter(row => (box !== get('target') || row.id !== current) &&
-        words.every(word => row.terms.includes(word)));
-      const rank = item => item.title === text ? 0 : item.title.startsWith(text) ? 1 : 2;
-      results.sort((a, b) => rank(a) - rank(b));
+      const results = sorted.filter(id => (kindSelect || id !== current) &&
+        (!kind || nodes[id].kind === kind) && words.every(word => index.get(id).terms.includes(word)));
+      const rank = id => {
+        const title = index.get(id).title;
+        if (id === text || title === text) return 0;
+        if (title.startsWith(text)) return 1;
+        return title.includes(text) ? 2 : 3;
+      };
+      if (text) results.sort((a, b) => rank(a) - rank(b));
       options.replaceChildren();
-      for (const {id} of results) {
-        const item = link(href(id), nodes[id].title);
-        item.append(type(id));
-        options.append(item);
+      options.scrollTop = 0;
+      // Avoid creating thousands of links for a common query or a whole category.
+      let shown = 0;
+      const more = el('button', '', 'kg-more');
+      function appendBatch() {
+        const batch = results.slice(shown, shown + 30);
+        more.remove();
+        for (const id of batch) {
+          const item = link(href(id), nodes[id].title);
+          item.append(type(id));
+          options.append(item);
+        }
+        shown += batch.length;
+        if (shown < results.length) {
+          more.textContent = 'Показать ещё · ' + shown + ' из ' + results.length;
+          options.append(more);
+        }
       }
+      more.onclick = () => {
+        const last = more.previousElementSibling;
+        appendBatch();
+        last.nextElementSibling.focus();
+      };
+      appendBatch();
       if (!results.length) options.append(el('p', 'Ничего не найдено'));
     }
+    if (kindSelect) kindSelect.onchange = search;
     query.oninput = query.onfocus = search;
     box.onkeydown = event => {
+      if (event.target === kindSelect) return;
       if (event.key === 'Escape') {
         query.focus();
         options.hidden = true;
@@ -319,13 +409,17 @@
     }
     document.addEventListener('focusin', closeSearch);
     document.addEventListener('pointerdown', closeSearch);
-    options.onclick = () => { query.value = ''; options.hidden = true; };
+    options.onclick = event => {
+      if (!event.target.closest('a')) return;
+      query.value = '';
+      if (kindSelect) kindSelect.value = '';
+      options.hidden = true;
+    };
   }
-  bindSearch(get('search'), id => '#' + id);
+  bindSearch(get('search'), id => '#' + id, scope);
   bindSearch(get('target'), id => '#' + current + '~' + id);
 
   get('app').hidden = get('search').hidden = false;
-  get('index').hidden = true;
   compact = view.clientWidth < 630;
   openNode();
   window.addEventListener('hashchange', () => {

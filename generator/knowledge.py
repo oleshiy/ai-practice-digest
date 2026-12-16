@@ -10,7 +10,7 @@ KINDS = {
     'company': 'Компания', 'model': 'Модель', 'tool': 'Инструмент',
     'benchmark': 'Бенчмарк', 'study': 'Исследование', 'result': 'Результат',
     'metric': 'Метрика', 'case': 'Кейс', 'practice': 'Практика', 'source': 'Источник',
-    'finding': 'Наблюдение', 'hypothesis': 'Гипотеза',
+    'edition': 'Выпуск', 'finding': 'Сюжет', 'hypothesis': 'Гипотеза',
 }
 _SLUG = re.compile(r'[a-z][a-z0-9]*(?:-[a-z0-9]+)*')
 _PAPER = 'https://arxiv.org/html/2612.05657v1'
@@ -44,12 +44,13 @@ def _text(value):
     return isinstance(value, str) and value.strip() and not re.search(r'[\x00-\x1f]', value)
 
 
-def _url(value):
+def _url(value, *, archive=False):
     if not _text(value) or re.search(r'[\s\\<>"\x7f]', value):
         return False
     parsed = urlsplit(value)
     if parsed.scheme:
-        return (value.startswith('https://') and parsed.hostname and parsed.username is None
+        schemes = ('https://', 'http://') if archive else ('https://',)
+        return (value.startswith(schemes) and parsed.hostname and parsed.username is None
                 and parsed.port != 0 and not parsed.netloc.endswith(':'))
     # Local paths start at the site root, including on GitHub project pages.
     # The site checker resolves each file and anchor after rendering.
@@ -57,7 +58,7 @@ def _url(value):
                         r'(?:#[a-zA-Z0-9_./-]+)?', value)
 
 
-def _normalize(node):
+def _normalize(node, *, archive=False):
     if not isinstance(node, dict):
         raise ValueError('Expected a node object')
     key = node.get('id')
@@ -70,7 +71,7 @@ def _normalize(node):
         if not _text(node.get(field)):
             raise ValueError(f'{key}: expected {field}')
         node[field] = node[field].strip()
-    if 'url' in node and not _url(node['url']):
+    if 'url' in node and not _url(node['url'], archive=archive):
         raise ValueError(f'{key}: invalid URL')
     aliases = node.setdefault('aliases', [])
     if not isinstance(aliases, list) or not all(_text(item) for item in aliases):
@@ -105,16 +106,23 @@ def _catalog(root):
             yield node
 
 
-def load_nodes(root):
+def load_nodes(root, editions=()):
     """Merge files before checking edges so links can cross files and form cycles."""
     nodes = {}
-    for group in (_catalog(root), _harness_nodes(root)):
+
+    def add(group, *, archive=False):
         for record in group:
-            node = _normalize(record)
+            node = _normalize(record, archive=archive)
             key = node['id']
             if key in nodes:
                 raise ValueError(f'Duplicate node: {key}')
             nodes[key] = node
+
+    add(_catalog(root))
+    add(_harness_nodes(root))
+    if editions:
+        from .kb_archive import archive_nodes
+        add(archive_nodes(root, editions, nodes), archive=True)
     for key, node in nodes.items():
         for _, target in node['links']:
             if target not in nodes or target == key:

@@ -7,10 +7,10 @@ from .calendar import calendar_pages
 from .handbook import (handbook_pages, HARNESS_PATH, COMPARE_PATH, COMPARE_SOURCE,
                        INDEX as HANDBOOK, PATHS as HANDBOOK_PATHS)
 from .knowledge import load_nodes
-from .kb_ui import INDEX as KNOWLEDGE, knowledge_pages
+from .kb_ui import INDEX as KNOWLEDGE, catalog_json, knowledge_pages
 from .kb_graph import graph_page
 from urllib.parse import urlsplit
-from .compact import compact_outline, parse_finding_ids, supporting_links, render_sources
+from .compact import TOKEN, plain_inline, compact_outline, parse_finding_ids, supporting_links, render_sources
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'_site'
 BASE='https://oleshiy.github.io/ai-practice-digest/'
@@ -104,7 +104,6 @@ def releases():
     return sorted(result, key=release_order, reverse=True)
 EDITIONS=releases()
 
-TOKEN=re.compile(r'`([^`]+)`|\[([^\]]+)\]\(([^\s)]+)\)|\*\*(.+?)\*\*')
 def inline(text):
     out=[];pos=0
     for m in TOKEN.finditer(text):
@@ -117,10 +116,6 @@ def inline(text):
         else:out.append('<strong>'+inline(m.group(4))+'</strong>')
         pos=m.end()
     return ''.join(out)+html.escape(text[pos:])
-def plain_inline(text):
-    """Keep visible heading labels without links or inline Markdown markers."""
-    return TOKEN.sub(lambda m:m.group(1) if m.group(1) is not None else plain_inline(m.group(2) if m.group(2) is not None else m.group(4)),text)
-
 FIGURE=re.compile(r'!\[([^\]\n]+)\]\((assets/[a-z0-9][a-z0-9_-]*\.png)\)')
 def figure_asset(url):
     source=ROOT/url
@@ -131,8 +126,13 @@ def figure_asset(url):
         raise ValueError("Figure asset must be a PNG image")
     return source
 
-def markdown(text,*,toc_sections=False,reserved_heading_ids=(),heading_ids=(),compact=False,legacy_heading_map=None,finding_ids=None,sources_by_anchor=None):
+def markdown(text,*,toc_sections=False,reserved_heading_ids=(),heading_ids=(),compact=False,legacy_heading_map=None,finding_ids=None,sources_by_anchor=None,block_anchors=()):
     """Render paragraphs and numbered entries with indented continuation paragraphs."""
+    # Older issues use unnumbered paragraphs and lists for individual articles.
+    def block_id(kind, line):
+        anchor = f'{kind}-{line + 1}'
+        return f' id="{anchor}"' if anchor in block_anchors else ''
+
     compact_paragraphs=compact_outline(text, finding_ids)['paragraphs'] if compact else {}
     sources_by_anchor = sources_by_anchor or {}
     canonical = {alias: paragraph['anchor'] for paragraph in compact_paragraphs.values()
@@ -182,6 +182,7 @@ def markdown(text,*,toc_sections=False,reserved_heading_ids=(),heading_ids=(),co
             while i<len(lines):
                 match=re.match(r'^(\d+\.|-) (.+)',lines[i])
                 if not match:break
+                attributes = block_id('item', i)
                 item=[match[2]];i+=1
                 while i<len(lines):
                     if lines[i].startswith('    '):item.append(lines[i][4:]);i+=1
@@ -189,16 +190,17 @@ def markdown(text,*,toc_sections=False,reserved_heading_ids=(),heading_ids=(),co
                         item.append('');i+=1
                     else:break
                 paragraphs=re.split(r'\n\s*\n','\n'.join(item).strip())
-                blocks.append('<li>'+''.join('<p>'+inline(' '.join(x.splitlines()))+'</p>' for x in paragraphs if x.strip())+'</li>')
+                blocks.append('<li'+attributes+'>'+''.join('<p>'+inline(' '.join(x.splitlines()))+'</p>' for x in paragraphs if x.strip())+'</li>')
                 if i>=len(lines) or not re.match(r'^(\d+\.|-) (.+)',lines[i]):break
             blocks.append('</'+tag+'>');continue
+        attributes = block_id('para', i)
         para=[];paragraph_info=compact_paragraphs.get(i)
         while i<len(lines) and lines[i].strip() and not re.match(r'^(#{1,4} |\d+\. |- |!\[)',lines[i]):
             para.append(lines[i].strip());i+=1
         if paragraph_info:
             emitted_targets.add(paragraph_info['anchor'])
             blocks.extend(aliases.get(paragraph_info['anchor'],()))
-        attributes=' id="'+paragraph_info['anchor']+'"' if paragraph_info else ''
+            attributes=' id="'+paragraph_info['anchor']+'"'
         if paragraph_info and 'section' in paragraph_info:toc.append((paragraph_info['anchor'],paragraph_info['section']))
         old_ids = paragraph_info.get('aliases', ()) if paragraph_info else ()
         anchors = ''.join(f'<span id="{alias}"></span>' for alias in old_ids)
@@ -269,13 +271,21 @@ def build():
     shutil.copyfile(ROOT/'assets/style.css',OUT/'assets/style.css')
     shutil.copyfile(ROOT/'assets/favicon-32.png',OUT/'assets/favicon-32.png')
     shutil.copyfile(ROOT/'assets/favicon-16.png',OUT/'assets/favicon-16.png')
+    block_anchors = {}
     if HANDBOOK_PATHS:
         for name in LIBRARY_ASSETS:
             source = ROOT / 'assets' / name
             if source.is_symlink() or not source.is_file():
                 raise ValueError(f'Expected a local asset: {name}')
             shutil.copyfile(source, OUT / 'assets' / name)
-        for path, title, description, body in library_pages(load_nodes(ROOT)):
+        nodes = load_nodes(ROOT, EDITIONS)
+        for node in nodes.values():
+            page, _, anchor = node.get('url', '').partition('#')
+            if anchor.startswith(('item-', 'para-')):
+                block_anchors.setdefault(page, set()).add(anchor)
+        (OUT / KNOWLEDGE).mkdir()
+        (OUT / KNOWLEDGE / 'catalog.json').write_text(catalog_json(nodes), encoding='utf-8')
+        for path, title, description, body in library_pages(nodes):
             if not re.fullmatch(r'(?:handbook|knowledge-base)/(?:[a-z0-9-]+/)*', path):
                 raise ValueError(f'Invalid page path: {path}')
             folder = OUT / path
@@ -299,7 +309,8 @@ def build():
                        if filename == 'index.html' else 'Архив выпусков «Практики ИИ».')
         (OUT / filename).write_text(frame(title, description, body, canonical))
     for e in EDITIONS:
-        content,toc=markdown(e['body'],toc_sections=e.get('toc')=='sections',reserved_heading_ids=e.get('reserved_heading_ids',()),heading_ids=e.get('heading_ids',()),compact=e.get('format')=='compact',legacy_heading_map=e.get('legacy_heading_map'),finding_ids=e.get('finding_ids'),sources_by_anchor=e.get('sources_by_anchor'))
+        content,toc=markdown(e['body'],toc_sections=e.get('toc')=='sections',reserved_heading_ids=e.get('reserved_heading_ids',()),heading_ids=e.get('heading_ids',()),compact=e.get('format')=='compact',legacy_heading_map=e.get('legacy_heading_map'),finding_ids=e.get('finding_ids'),sources_by_anchor=e.get('sources_by_anchor'),
+                             block_anchors=block_anchors.get(e['slug']+'.html', ()))
         contents='<details open><summary>В этом выпуске</summary><ol>'+''.join('<li><a href="#'+a+'">'+html.escape(plain_inline(t) if e.get('toc') in ('plain','sections') else t)+'</a></li>' for a,t in toc)+'</ol></details>'
         heading=e['title']
         article='<article class="prose">'+content+'</article>'

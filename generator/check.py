@@ -4,6 +4,8 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin,urlsplit,unquote
 from .handbook import INDEX, PATHS, HARNESS_PATH, COMPARE_PATH, COMPARE_SOURCE, chapters
 from .knowledge import load_nodes, harness_hashes
+from .kb_ui import catalog_json, catalog_paths
+import json
 import re,struct
 from .provided_source import provided_source,provided_topic,NOTE
 from .compact import LINK, compact_outline
@@ -11,12 +13,16 @@ ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'_site'
 class Page(HTMLParser):
     def __init__(self,text):
+        self.graph_nodes = None
+        self.in_graph = False
         self.resources = []
         self.primary = []
         self.in_primary = False
         super().__init__(convert_charrefs=True);self.links=[];self.ids=set();self.prose=False;self.in_sources=False;self.items=0;self.sections=0;self.viewport=False;self.icons=[];self.images=[];self.feed(text)
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
+        if tag == 'script' and a.get('id') == 'kg-data' and a.get('type') == 'application/json':
+            self.in_graph = True
         if tag=='nav' and a.get('aria-label')=='Главная навигация':self.in_primary=True
         if tag=='a' and self.in_primary:self.primary.append(a['href'])
         if tag=='link' and a.get('rel')=='stylesheet':self.resources.append(a['href'])
@@ -32,7 +38,13 @@ class Page(HTMLParser):
         if self.prose and tag=='li' and not self.in_sources:self.items+=1
         if self.prose and tag=='h2':self.sections+=1
         if tag=='meta' and a.get('name')=='viewport':self.viewport=True
+    def handle_data(self, data):
+        if self.in_graph:
+            self.graph_nodes = json.loads(data)['nodes']
+
     def handle_endtag(self,tag):
+        if tag == 'script':
+            self.in_graph = False
         if tag=='nav':self.in_primary=False
         if tag=='details':self.in_sources=False
         if tag=='article':self.prose=False
@@ -79,6 +91,24 @@ def check_thematic(edition,page):
     if 'details' in edition and 'shorts' in edition:
         assert edition['details']+edition['shorts']==edition['count'], 'thematic depth counts differ'
 
+def archive_coverage(nodes):
+    """Group sources by publication, including links outside article sections."""
+    sources = {node['url']: set() for node in nodes.values() if node['kind'] == 'edition'}
+    for key, node in nodes.items():
+        if node['kind'] not in {'edition', 'finding'}:
+            continue
+        page = node.get('url', '').partition('#')[0]
+        if not node.get('edition'):
+            continue
+        assert page in sources, (key, 'unknown edition')
+        targets = {target for _, target in node['links']}
+        if node['kind'] == 'finding':
+            assert 'edition-' + page.removesuffix('.html') in targets, (key, 'missing edition')
+        sources[page].update(nodes[target]['url'] for target in targets
+                             if nodes[target]['kind'] == 'source')
+    return sources
+
+
 def check():
     from .build import markdown,BASE,EDITIONS,FIGURE,figure_asset,KNOWLEDGE,GRAPH,LIBRARY_ASSETS
     sample='# Выпуск\n\n## Материал\n\n1. [Первый](https://example.com/one)\n\n    Первый абзац.\n\n    Второй абзац.\n\n2. [Второй](https://example.com/two)\n\n    Текст.\n\nКонечная статистика.\n'
@@ -102,12 +132,23 @@ def check():
     handbook_paths = {path + 'index.html' for path in PATHS}
     knowledge_paths = set()
     if handbook_paths:
-        nodes = load_nodes(ROOT)
-        knowledge_paths = {KNOWLEDGE + 'index.html', GRAPH + 'index.html'}
-        knowledge_paths.update(f'{KNOWLEDGE}{key}/index.html' for key in nodes)
-        assert nodes and nodes.keys() <= pages[GRAPH + 'index.html'].ids, 'graph targets missing'
-        for key in nodes:
-            assert f'{key}/' in pages[KNOWLEDGE + 'index.html'].links, key
+        nodes = load_nodes(ROOT, EDITIONS)
+        sources_by_page = archive_coverage(nodes)
+        assert sources_by_page.keys() == edition_paths, 'edition graph coverage'
+        catalogs = {path + 'index.html' for path in catalog_paths(nodes)}
+        knowledge_paths = catalogs | {GRAPH + 'index.html'}
+        entity_paths = {f'{KNOWLEDGE}{key}/' for key in nodes}
+        knowledge_paths.update(path + 'index.html' for path in entity_paths)
+        listed = {urljoin(BASE + path, link).removeprefix(BASE)
+                  for path in catalogs for link in pages[path].links}
+        assert entity_paths <= listed, ('missing catalog entries', entity_paths - listed)
+        assert (OUT / KNOWLEDGE / 'catalog.json').read_text() == catalog_json(nodes), 'stale catalog'
+        graph = pages[GRAPH + 'index.html']
+        assert nodes and nodes.keys() <= graph.ids, 'graph targets missing'
+        assert graph.graph_nodes and graph.graph_nodes.keys() == nodes.keys(), 'graph nodes differ'
+        for key, node in nodes.items():
+            for field in ('kind', 'title', 'summary', 'url', 'links'):
+                assert graph.graph_nodes[key].get(field) == node.get(field), ('graph data differ', key, field)
         for name in LIBRARY_ASSETS:
             assert (OUT/'assets'/name).read_bytes() == (ROOT/'assets'/name).read_bytes(), name
     expected = edition_paths | aliases | set(by_month) | handbook_paths | knowledge_paths | {'index.html', 'archive.html', '404.html'}
@@ -204,11 +245,15 @@ def check():
             source_links.extend(LINK.fullmatch(link)[2] for link in links)
         assert all(u in page.links for u in source_links),e['slug']
         assert source_links and len(source_links)<=len(page.links)
+        if handbook_paths:
+            missing = {url for url in source_links if not url.startswith(BASE)} - sources_by_page[e['slug']+'.html']
+            assert not missing, (e['slug'], 'missing graph sources', sorted(missing))
     forbidden=r'n8n-ai-digest|/Users/|runtime/monthly|material_id|unit_id|record_hash|github_pat_|ghp_[A-Za-z0-9]{20}|BEGIN .*PRIVATE KEY'
     for folder in [ROOT/'content',ROOT/'handbook',ROOT/'knowledge',OUT]:
         for f in folder.rglob('*'):
             if f.is_file() and f.suffix!='.png':assert not re.search(forbidden,f.read_text()),f
-    assert set(p.suffix for p in OUT.rglob('*') if p.is_file())<= {'.html','.css','.js','.png',''}
+    assert set(OUT.rglob('*.json')) == ({OUT / KNOWLEDGE / 'catalog.json'} if handbook_paths else set())
+    assert set(p.suffix for p in OUT.rglob('*') if p.is_file())<= {'.json','.html','.css','.js','.png',''}
     for size in (16,32):
         icon=(OUT/f'assets/favicon-{size}.png').read_bytes()
         assert icon==(ROOT/f'assets/favicon-{size}.png').read_bytes()

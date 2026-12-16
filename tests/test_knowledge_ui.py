@@ -1,12 +1,15 @@
 """Reader-facing catalog, navigation and result details without browser dependencies."""
+from hashlib import sha256
 from html import escape
+import json
 from pathlib import Path
 import re
 import sys
 import unittest
+from urllib.parse import urljoin
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from generator.kb_ui import INDEX, SECTIONS, knowledge_pages
+from generator.kb_ui import INDEX, PAGE_SIZE, SECTIONS, catalog_json, catalog_paths, knowledge_pages
 from generator.knowledge import KINDS, load_nodes
 
 
@@ -19,6 +22,8 @@ class KnowledgeUI(unittest.TestCase):
     def setUpClass(cls):
         cls.nodes = load_nodes(Path(__file__).resolve().parents[1])
         cls.pages = render(cls.nodes)
+        cls.catalogs = {path: cls.pages[path] for path in catalog_paths(cls.nodes)}
+        cls.rows = {row['id']: row for row in json.loads(catalog_json(cls.nodes))['rows']}
 
     def test_static_index_and_all_detail_pages(self):
         index = self.pages[INDEX]
@@ -27,10 +32,19 @@ class KnowledgeUI(unittest.TestCase):
         self.assertIn('href="../handbook/"', index)
         for kind in ('benchmark', 'study', 'result'):
             self.assertIn(f'href="?kind={kind}"', index)
+        self.assertGreater(len(self.catalogs), 1)
+        listed = []
+        for path, html in self.catalogs.items():
+            items = re.findall(r'<li><span>.*?</span><div[^>]*><(?:div><strong|h2)><a href="([^"]+)"', html)
+            self.assertLessEqual(len(items), PAGE_SIZE)
+            listed.extend(urljoin(path, href) for href in items)
+        self.assertCountEqual(listed, [INDEX + key + '/' for key in self.nodes])
+        self.assertEqual(self.nodes.keys(), self.rows.keys())
         for key, node in self.nodes.items():
             with self.subTest(key=key):
-                self.assertIn(f'href="{key}/"', index)
-                self.assertIn(f'value="{key}"', index)
+                self.assertEqual(self.rows[key]['tags'], [target for _, target in node['links']])
+                if node['kind'] not in ('finding', 'source'):
+                    self.assertIn(f'value="{key}"', index)
                 body = self.pages[INDEX + key + '/']
                 self.assertIn(f'<h1>{escape(node["title"])}</h1>', body)
                 self.assertIn(escape(node['summary']), body)
@@ -55,7 +69,8 @@ class KnowledgeUI(unittest.TestCase):
         self.assertIn('0,666 $', self.pages[INDEX + 'swe/'])
         for node in self.nodes.values():
             if node.get('warning'):
-                self.assertIn(escape(node['warning']), self.pages[INDEX])
+                self.assertIn(escape(node['warning']), self.rows[node['id']]['measurement'])
+                self.assertTrue(any(escape(node['warning']) in body for body in self.catalogs.values()))
 
     def test_tasks_keep_author_order(self):
         for key, node in self.nodes.items():
@@ -71,12 +86,48 @@ class KnowledgeUI(unittest.TestCase):
             'b': dict(id='b', kind='topic', title='Б', summary='Текст'),
         }
         pages = render(nodes)
-        self.assertIn('data-tags="b"', pages[INDEX])
-        self.assertIn('data-tags="a"', pages[INDEX])
-        self.assertIn('data-aliases="&quot;&gt;&lt;script&gt;"', pages[INDEX])
+        raw = catalog_json(nodes)
+        self.assertIn('catalog.json?v=' + sha256(raw.encode()).hexdigest()[:16], pages[INDEX])
+        a, b = json.loads(raw)['rows']
+        self.assertEqual(a['tags'], ['b'])
+        self.assertEqual(b['tags'], [])
+        self.assertEqual(a['aliases'], ['"><script>'])
+        self.assertNotIn('<script>', pages[INDEX])
         self.assertIn('X &lt; Y', pages[INDEX])
         self.assertIn('A &amp; B', pages[INDEX + 'b/'])
         self.assertIn('Включает', pages[INDEX + 'b/'])
+
+    def test_edition_contents_exclude_other_editions_citing_it(self):
+        edition = dict(id='edition-daily', edition='daily', date='2026-12-15', kind='edition',
+                       title='Выпуск', summary='Описание', url='daily.html')
+        story = dict(kind='finding', date='2026-12-15', section='Тест <А>', summary='Описание',
+                     edition='daily', links=[['Входит в выпуск', 'edition-daily']])
+        url = 'http://example.org/a?x=1&y=2'
+        records = [
+            edition,
+            dict(story, id='second', position=2, title='Б', url='daily.html#b'),
+            dict(story, id='first', position=1, title='А', url='daily.html#a'),
+            dict(story, id='other', position=1, title='В', edition='other',
+                 links=[['Ссылается на', 'edition-daily']]),
+            dict(id='ref', kind='source', url=url, title='Источник', summary='Издание')
+        ]
+        nodes = {item['id']: item for item in records}
+        pages = render(nodes)
+        self.assertIn('15 декабря 2026', pages[INDEX])
+        self.assertIn('<option value="edition-daily">Выпуск</option>', pages[INDEX])
+        page = pages[INDEX + 'edition-daily/']
+        self.assertIn('Сюжеты выпуска · 2', page)
+        self.assertIn('Тест &lt;А&gt;', page)
+        self.assertIn('href="../?edition=edition-daily"', page)
+        self.assertLess(page.index('../first/'), page.index('../second/'))
+        self.assertLess(page.index('Где упоминается'), page.index('../other/'))
+        self.assertIn('href="../../daily.html#b"', page)
+        self.assertIn('href="../edition-daily/"', pages[INDEX + 'first/'])
+        self.assertIn('href="' + escape(url) + '"', pages[INDEX + 'ref/'])
+        rows = json.loads(catalog_json(nodes))['rows']
+        self.assertEqual([r['id'] for r in rows if r.get('edition') == 'edition-daily'],
+                         ['first', 'second'])
+        self.assertEqual(next(r['url'] for r in rows if r['id'] == 'ref'), url)
 
 
 if __name__ == '__main__':

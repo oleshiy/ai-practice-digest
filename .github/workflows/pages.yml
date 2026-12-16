@@ -28,6 +28,8 @@ jobs:
           python3 tests/test_working.py
           python3 tests/test_figures.py
           python3 tests/test_compact.py
+          python3 tests/test_handbook.py
+          python3 -m unittest discover -s tests -p 'test_k*.py'
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

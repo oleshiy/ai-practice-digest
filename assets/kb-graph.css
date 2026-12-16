@@ -4,7 +4,8 @@
   margin: auto;
   overflow-wrap: anywhere;
 }
-.kg .back {margin-bottom: .45rem}
+.kg-nav {display: flex; flex-wrap: wrap; gap: .35rem 1rem; font-size: .9rem; margin-bottom: .45rem}
+.kg-nav .back {margin: 0}
 .kg h1 {margin: 0; font-size: clamp(2rem,4vw,2.7rem)}
 .kg-top, .kg-bar {display: flex; align-items: center; justify-content: space-between; gap: .6rem}
 .kg input, .kg button, .kg select {
@@ -21,7 +22,9 @@
 .kg button:enabled:hover, .kg select:hover {border-color: var(--blue); color: var(--blue)}
 .kg :focus-visible {outline: 3px solid #edb13c; outline-offset: 2px}
 .kg-search {position: relative; width: min(390px,100%)}
-.kg-search input {width: 100%; font-size: 16px}
+.kg-search input {width: 100%; min-width: 0; font-size: 16px}
+#kg-search {width: min(520px,100%); display: flex; gap: .4rem}
+#kg-scope {width: 42%; flex: none; font-size: .9rem; text-overflow: ellipsis}
 .kg-options {
   position: absolute;
   z-index: 3;
@@ -46,6 +49,7 @@
 }
 .kg-options a:hover, .kg-options a:focus-visible {background: var(--wash); outline-offset: -3px}
 .kg-options .kg-type {margin-top: .2rem}
+.kg-options button.kg-more {font-size: .9rem; color: var(--blue); background: var(--wash); width: 100%}
 .kg-tools {display: flex; align-items: center; justify-content: space-between; gap: .6rem}
 #kg-toggle {
   flex: none;
@@ -89,6 +93,7 @@
 }
 .kg-bar {padding: .5rem .7rem; font-size: .83rem; color: var(--muted); min-height: 3rem}
 #kg-kind {min-width: 0; max-width: 60%; text-overflow: ellipsis}
+#kg-near {flex: 1; min-width: 0; font-size: 16px}
 .kg-zoom, .kg-pages {display: flex; align-items: center; gap: .2rem}
 .kg button {font-size: 1.28rem; line-height: 1; min-width: 42px; border-color: transparent}
 #kg-fit {font-size: .84rem; min-width: 3.5rem; padding: 0}
@@ -156,10 +161,12 @@ a.kg-node:hover {border-color: var(--blue); color: var(--blue)}
 .kg-case, .kg-practice, .kg-task {--accent: #c06418}
 .kg-model, .kg-company, .kg-tool {--accent: #7e51b3}
 .kg-result, .kg-benchmark, .kg-metric {--accent: #008477}
-.kg-source, .kg-finding, .kg-hypothesis, .kg-study {--accent: #b34361}
+.kg-finding, .kg-hypothesis, .kg-study {--accent: #b34361}
+.kg-source {--accent: #008477}
+.kg-edition {--accent: #b7610a}
 .kg-node strong {
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -174,6 +181,7 @@ a.kg-node:hover {border-color: var(--blue); color: var(--blue)}
   font-size: 16px;
 }
 .kg-current .kg-type {color: #ccd9ed}
+.kg-current strong {-webkit-line-clamp: 6}
 .kg-current .kg-type::before {background: white}
 #kg-map.kg-compact {
   grid-template-columns: 1fr 1fr;
@@ -189,6 +197,9 @@ a.kg-node:hover {border-color: var(--blue); color: var(--blue)}
 #kg-detail h3 {margin: 1.4rem 0 .5rem; font-size: .97rem}
 #kg-detail .kg-type {font-size: .9rem}
 #kg-detail a {display: block; padding-block: .28rem}
+.kg-source-row {border-top: 1px solid var(--line); padding: .3rem 0}
+#kg-detail .kg-source-row a {padding-block: .1rem}
+.kg-source-row a:last-child {font-size: .82rem; color: var(--muted)}
 .kg-open {font-weight: 650}
 .kg-permalink {color: var(--muted); margin-top: 1rem; font-size: .85rem}
 .kg-list {margin-top: 1.5rem; max-width: 850px}
@@ -202,11 +213,22 @@ a.kg-node:hover {border-color: var(--blue); color: var(--blue)}
 @media(max-width: 740px) {
   .kg {padding: 1.1rem}
   .kg-tools {flex-wrap: wrap-reverse; gap: .35rem; padding-block: .6rem}
-  #kg-trail {gap: .2rem .75rem; min-height: 0; flex-wrap: wrap}
+  #kg-trail {gap: .15rem .75rem; min-height: 0; max-width: 100%; flex-wrap: wrap}
   #kg-trail a {max-width: min(14rem,100%); padding-block: .1rem}
   .kg-top {flex-direction: column; align-items: start; gap: 1rem}
-  .kg-bar {padding: .35rem .45rem; gap: .25rem}
+  .kg-bar {padding: .35rem .45rem; gap: .25rem; flex-wrap: wrap}
+  #kg-search {flex-wrap: wrap}
+  #kg-scope {width: 100%; font-size: 16px}
+  #kg-near {order: 1; flex-basis: 100%}
   #kg-kind {padding-inline: .35rem}
   .kg-zoom {gap: 0}
   .kg-key {font-size: .78rem}
+}
+@media(max-width: 400px) {
+  #kg-kind {max-width: calc(100% - 146px)}
+  .kg-zoom button {min-width: 36px; padding: 0}
+}
+@media(max-width: 360px) {
+  .kg {padding-inline: .65rem}
+  #kg-kind {font-size: .79rem; max-width: calc(100% - 134px)}
 }

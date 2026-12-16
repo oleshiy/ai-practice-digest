@@ -6,6 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from generator.build import EDITIONS, ROOT
 from generator.kb_graph import graph_page
 from generator.knowledge import KINDS, load_nodes
 
@@ -43,18 +44,31 @@ class GraphHTML(HTMLParser):
 
 class GraphPage(unittest.TestCase):
     def test_fragment_targets_and_directed_links(self):
-        nodes = load_nodes(Path(__file__).resolve().parents[1])
+        nodes = load_nodes(ROOT, EDITIONS)
         page = GraphHTML(nodes)
         self.assertEqual(page.path, 'knowledge-base/graph/')
-        self.assertEqual(len(page.ids), len(set(page.ids)))
+        ids, hrefs = set(page.ids), set(page.hrefs)
+        self.assertEqual(len(page.ids), len(ids))
+        self.assertTrue({'kg-near', 'kg-scope', 'kg-query', 'kg-kind'} <= ids)
+        self.assertIn('../../archive.html', hrefs)
         self.assertEqual(page.data['kinds'], KINDS)
         self.assertEqual(page.data['nodes'].keys(), nodes.keys())
+        editions = {key for key, node in page.data['nodes'].items() if node['kind'] == 'edition'}
+        self.assertEqual(editions, {'edition-' + item['slug'] for item in EDITIONS})
         for key, node in nodes.items():
-            self.assertIn(key, page.ids)
-            self.assertIn(f'../{key}/', page.hrefs)
+            self.assertIn(key, ids)
+            self.assertIn(f'../{key}/', hrefs)
             obj = page.data['nodes'][key]
             self.assertEqual(obj['links'], node['links'])
             self.assertEqual(obj.get('url'), node.get('url'))
+            for field in ('date', 'section', 'position', 'aliases'):
+                self.assertEqual(obj.get(field), node.get(field), key)
+            if obj['kind'] == 'finding':
+                parents = [target for _, target in obj['links'] if target in editions
+                           and obj['url'].startswith(page.data['nodes'][target]['url'] + '#')]
+                self.assertEqual(parents, ['edition-' + node['edition']], key)
+                self.assertGreater(obj['position'], 0)
+            self.assertFalse(obj.keys() & {'edition_type', 'edition', 'body', 'raw'})
 
     def test_escaped_labels_and_cyclic_graph(self):
         title = 'Проверка </script><script>alert(1)</script> & "текст"'

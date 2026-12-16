@@ -7,23 +7,29 @@ from .knowledge import KINDS
 
 def graph_page(nodes):
     title = 'Граф связей'
-    description = 'От глав Handbook к исследованиям, кейсам, измерениям и первоисточникам.'
+    description = 'Связи выпусков и новостей с источниками, компаниями, исследованиями и главами Handbook.'
     # The static index doubles as fragment targets and navigation without JavaScript.
-    index = ''.join(
-        f'<li id="{escape(key)}"><a href="../{escape(key)}/">{escape(node["title"])}</a>'
-        f' · {escape(KINDS[node["kind"]])}</li>' for key, node in nodes.items()
-    )
-    fields = ('kind', 'title', 'summary', 'url', 'aliases', 'links')
+    groups = {}
+    for key, node in nodes.items():
+        groups.setdefault(node['kind'], []).append(
+            f'<li id="{escape(key)}"><a href="../{escape(key)}/">{escape(node["title"])}</a></li>')
+    index = ''.join(f'<h2>{escape(KINDS[kind])} · {len(rows)}</h2><ul>{"".join(rows)}</ul>'
+                    for kind, rows in groups.items())
+    fields = ('kind', 'title', 'summary', 'url', 'aliases', 'links', 'date', 'section', 'position')
     items = {key: {k: node[k] for k in fields if k in node} for key, node in nodes.items()}
     data = json.dumps({'kinds': KINDS, 'nodes': items}, ensure_ascii=False,
                       separators=(',', ':')).replace('<', r'\u003c')
     body = f'''<main id="main" class="kg">
-<a class="back" href="../">← Knowledge Base</a>
+<nav class="kg-nav" aria-label="Каталог и архив">
+  <a class="back" href="../">← Knowledge Base</a>
+  <a href="../../archive.html">Архив выпусков</a>
+</nav>
 <div class="kg-top">
   <h1>{title}</h1>
   <div id="kg-search" class="kg-search" hidden>
+    <select id="kg-scope" aria-label="Тип узла для поиска" aria-controls="kg-options"></select>
     <input id="kg-query" type="search" aria-label="Найти узел" autocomplete="off"
-           placeholder="Найти узел по названию или типу" aria-controls="kg-options">
+           placeholder="Название, дата или домен" aria-controls="kg-options">
     <div id="kg-options" class="kg-options" hidden></div>
   </div>
 </div>
@@ -47,6 +53,8 @@ def graph_page(nodes):
     <section class="kg-board" aria-label="Прямые связи узла">
       <div class="kg-bar">
         <select id="kg-kind" aria-label="Тип соседних узлов"></select>
+        <input id="kg-near" type="search" aria-label="Найти среди соседних узлов"
+               placeholder="Поиск по связям" autocomplete="off" aria-controls="kg-map kg-edges" hidden>
         <div class="kg-zoom">
           <button type="button" id="kg-minus" aria-label="Уменьшить масштаб">−</button>
           <button type="button" id="kg-fit" aria-label="Вернуть исходный масштаб">100%</button>
@@ -81,7 +89,7 @@ def graph_page(nodes):
     <ul id="kg-edges"></ul>
   </section>
 </div>
-<div id="kg-index"><p>{description}</p><ul>{index}</ul></div>
+<noscript><div id="kg-index"><p>{description}</p>{index}</div></noscript>
 <script id="kg-data" type="application/json">{data}</script>
 </main>'''
     return 'knowledge-base/graph/', title, description, body
