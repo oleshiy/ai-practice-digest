@@ -5,7 +5,7 @@ from html import escape
 import re
 
 
-SLUGS = ('harnesstax',)
+SLUGS = ('decision-models', 'harnesstax')
 INDEX = 'handbook/'
 PATHS = {INDEX, *(f'{INDEX}{slug}/' for slug in SLUGS)} if SLUGS else set()
 INTRO = 'Как проверять качество работы агентов и оценивать затраты на их запуск.'
