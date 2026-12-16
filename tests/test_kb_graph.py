@@ -18,6 +18,8 @@ class GraphHTML(HTMLParser):
         self.hrefs = []
         self.data = None
         self.scripts = 0
+        self.controls = set()
+        self.canvas = None
         self.in_data = False
         path, _, _, body = graph_page(nodes)
         self.path = path
@@ -27,6 +29,10 @@ class GraphHTML(HTMLParser):
         values = dict(attrs)
         if 'id' in values:
             self.ids.append(values['id'])
+        if 'aria-controls' in values:
+            self.controls.update(values['aria-controls'].split())
+        if tag == 'canvas':
+            self.canvas = values
         if tag == 'a':
             self.hrefs.append(values['href'])
         if tag == 'script':
@@ -69,6 +75,18 @@ class GraphPage(unittest.TestCase):
                 self.assertEqual(parents, ['edition-' + node['edition']], key)
                 self.assertGreater(obj['position'], 0)
             self.assertFalse(obj.keys() & {'edition_type', 'edition', 'body', 'raw'})
+
+    def test_interactive_map_and_fragment_fallback(self):
+        page = GraphHTML({'example': {'title': 'Пример', 'kind': 'case', 'links': []}})
+        self.assertEqual(page.canvas['id'], 'kg-canvas')
+        self.assertEqual(page.canvas['tabindex'], '0')
+        self.assertIn(page.canvas['aria-describedby'], page.ids)
+        self.assertFalse(page.controls.difference(page.ids))
+        self.assertTrue({'kg-global', 'kg-local', 'kg-depth', 'kg-fit', 'kg-expand',
+                         'kg-filter-panel', 'kg-topic', 'kg-period', 'kg-from', 'kg-to',
+                         'kg-isolated', 'kg-kinds', 'kg-label', 'kg-detail', 'kg-path'} <= set(page.ids))
+        self.assertIn('example', page.ids)
+        self.assertIn('../example/', page.hrefs)
 
     def test_escaped_labels_and_cyclic_graph(self):
         title = 'Проверка </script><script>alert(1)</script> & "текст"'

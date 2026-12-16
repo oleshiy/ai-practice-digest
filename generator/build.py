@@ -15,7 +15,8 @@ ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'_site'
 BASE='https://oleshiy.github.io/ai-practice-digest/'
 GRAPH = KNOWLEDGE + 'graph/'
-LIBRARY_ASSETS = ('handbook.css', 'handbook-nav.css', 'kb.css', 'kb.js', 'kb-graph.css', 'kb-graph.js')
+GRAPH_ASSETS = ('kb-graph.css', 'kb-model.js', 'kb-layout.js', 'kb-view.js', 'kb-graph.js')
+LIBRARY_ASSETS = ('handbook.css', 'handbook-nav.css', 'kb.css', 'kb.js', *GRAPH_ASSETS)
 REQUIRED={'date','type','title'}
 TYPES={'daily','weekly','last10','last30','top30','working'}
 LABELS={'daily':'Суточный выпуск','weekly':'Недельный выпуск','last10':'10 суток','last30':'30 суток','top30':'Топ-подборка','working':'Рабочая подборка'}
@@ -238,7 +239,7 @@ def frame(title,description,body,path):
     if path.startswith(HANDBOOK):
         resources += asset('handbook.css') + asset('handbook-nav.css')
     elif path == GRAPH:
-        resources += asset('kb-graph.css') + asset('kb-graph.js')
+        resources += ''.join(asset(name) for name in GRAPH_ASSETS)
     elif path.startswith(KNOWLEDGE):
         resources += asset('kb.css')
         if path == KNOWLEDGE:

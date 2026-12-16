@@ -60,7 +60,8 @@ class Handbook(unittest.TestCase):
         for path, scripts in (
                 ('index.html', []), ('archive.html', []), ('handbook/index.html', []),
                 ('handbook/decision-models/index.html', []), ('knowledge-base/index.html', ['kb.js']),
-                ('knowledge-base/graph/index.html', ['kb-graph.js'])):
+                ('knowledge-base/graph/index.html',
+                 ['kb-model.js', 'kb-layout.js', 'kb-view.js', 'kb-graph.js'])):
             page = (self.out / path).read_text()
             prefix = '../' * path.count('/')
             nav = page.split('<nav aria-label="Главная навигация">', 1)[1].split('</nav>', 1)[0]

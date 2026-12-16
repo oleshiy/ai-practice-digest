@@ -1,234 +1,199 @@
-.kg {
-  max-width: 1180px;
-  padding: 1.4rem 1.6rem 3rem;
+body:has(.kg) .masthead, .kg {
+  max-width: 1540px;
   margin: auto;
-  overflow-wrap: anywhere;
+  padding-inline: clamp(14px, 2.4vw, 36px);
 }
-.kg-nav {display: flex; flex-wrap: wrap; gap: .35rem 1rem; font-size: .9rem; margin-bottom: .45rem}
-.kg-nav .back {margin: 0}
-.kg h1 {margin: 0; font-size: clamp(2rem,4vw,2.7rem)}
-.kg-top, .kg-bar {display: flex; align-items: center; justify-content: space-between; gap: .6rem}
-.kg input, .kg button, .kg select {
+body:has(.kg) .masthead {padding-block: 8px}
+.kg {
+  --frame: max(410px, calc(100dvh - 256px));
+  --rim: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.kg :focus-visible {outline: 3px solid #edb13c; outline-offset: 1px}
+.kg h1 {font-size: clamp(24px, 2.4vw, 34px); margin: 0}
+.kg h2 {margin: 0; font-size: 20px}
+.kg h3 {margin: 18px 0 8px; font-size: 16px}
+.kg button, .kg input, .kg select {
   font: inherit;
   color: var(--ink);
   background: white;
-  border: 1px solid #becce0;
-  border-radius: .4rem;
-  min-height: 42px;
-  padding: .35rem .65rem;
-}
-.kg select, .kg button {cursor: pointer}
-.kg button:disabled {color: #8997ae; cursor: default}
-.kg button:enabled:hover, .kg select:hover {border-color: var(--blue); color: var(--blue)}
-.kg :focus-visible {outline: 3px solid #edb13c; outline-offset: 2px}
-.kg-search {position: relative; width: min(390px,100%)}
-.kg-search input {width: 100%; min-width: 0; font-size: 16px}
-#kg-search {width: min(520px,100%); display: flex; gap: .4rem}
-#kg-scope {width: 42%; flex: none; font-size: .9rem; text-overflow: ellipsis}
-.kg-options {
-  position: absolute;
-  z-index: 3;
-  top: calc(100% + .35rem);
-  background: white;
-  width: 100%;
-  border: 1px solid var(--line);
-  border-radius: .4rem;
-  max-height: 48vh;
-  overflow: auto;
-  box-shadow: 0 .45rem 1.3rem #14243b1a;
-}
-.kg-options a, .kg-options p {
-  display: block;
-  margin: 0;
-  padding: .65rem .85rem;
-  font-size: .9rem;
-  line-height: 1.35;
-  color: var(--ink);
-  text-decoration: none;
-  border-top: 1px solid var(--line);
-}
-.kg-options a:hover, .kg-options a:focus-visible {background: var(--wash); outline-offset: -3px}
-.kg-options .kg-type {margin-top: .2rem}
-.kg-options button.kg-more {font-size: .9rem; color: var(--blue); background: var(--wash); width: 100%}
-.kg-tools {display: flex; align-items: center; justify-content: space-between; gap: .6rem}
-#kg-toggle {
-  flex: none;
-  background: #ebf6f1;
-  color: #006956;
-  font-size: .86rem;
-  font-weight: 600;
-}
-#kg-toggle:hover {border-color: #006956}
-#kg-connection {
-  padding: 1rem;
-  background: var(--wash);
-  border-radius: .55rem;
-  margin-bottom: 1rem;
-  font-size: .9rem;
-}
-#kg-connection .kg-search {flex: none}
-#kg-path h2 {margin: .5rem 0; font-size: 1.15rem}
-#kg-path p {margin: .55rem 0; color: var(--muted)}
-#kg-path ol {list-style: none; padding: 0; margin: 0}
-#kg-path li span {display: block; color: var(--muted)}
-#kg-path li a {font-weight: 650}
-#kg-trail {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  font-size: .86rem;
-  color: var(--muted);
-  min-height: 3.2rem;
-  overflow-x: auto;
-  white-space: nowrap;
-}
-#kg-trail a {padding: .4rem .1rem; text-overflow: ellipsis; max-width: 17rem; flex-shrink: 0; overflow: hidden}
-.kg-layout {display: grid; grid-template-columns: minmax(0, 1fr) minmax(255px, 28%); gap: 1.6rem}
-.kg-board {
+  border: var(--rim);
+  border-radius: 8px;
+  min-height: 40px;
   min-width: 0;
-  align-self: start;
-  border: 1px solid var(--line);
-  border-radius: .65rem;
-  overflow: hidden;
+  padding: 6px 10px;
 }
-.kg-bar {padding: .5rem .7rem; font-size: .83rem; color: var(--muted); min-height: 3rem}
-#kg-kind {min-width: 0; max-width: 60%; text-overflow: ellipsis}
-#kg-near {flex: 1; min-width: 0; font-size: 16px}
-.kg-zoom, .kg-pages {display: flex; align-items: center; gap: .2rem}
-.kg button {font-size: 1.28rem; line-height: 1; min-width: 42px; border-color: transparent}
-#kg-fit {font-size: .84rem; min-width: 3.5rem; padding: 0}
-#kg-count {font-variant-numeric: tabular-nums; white-space: nowrap}
-#kg-view {
-  overflow: auto;
-  scrollbar-width: none;
-  background: radial-gradient(circle,#d5dfef .85px,transparent 1px) 0 0/18px 18px, #f7f9fd;
-  border-block: 1px solid var(--line);
-}
-#kg-view:focus-visible {outline-offset: -3px}
-#kg-canvas, #kg-map, #kg-lines {position: relative; width: 100%}
-#kg-lines {position: absolute; height: 100%; color: #647fae; pointer-events: none}
-#kg-lines g {stroke: currentColor; fill: none; stroke-width: 1.75}
-#kg-map {
-  display: grid;
-  padding: 13px;
-  grid-template-columns: 31% 24% 31%;
-  min-height: 463px;
-  grid-template-rows: repeat(3, minmax(min-content,1fr));
-  justify-content: space-between;
+.kg select, .kg button, .kg summary {cursor: pointer}
+.kg input {font-size: 16px}
+.kg button {
+  display: inline-flex;
   align-items: center;
-  gap: 8px 0;
+  justify-content: center;
+  gap: 7px;
+  min-width: 40px;
+  font-size: 14px;
+  font-weight: 580;
+  line-height: 1.2;
 }
-.kg-node {
-  display: grid;
-  align-content: center;
-  justify-self: center;
-  width: 100%;
-  padding: .6rem .75rem;
+.kg button:hover, .kg select:hover {color: var(--blue); border-color: var(--blue)}
+.kg svg {width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round}
+.kg-top, .kg-tools, .kg-line, .kg-key, #kg-legend, .kg-actions, .kg-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.kg-top {padding-block: 16px; gap: 18px}
+#kg-count, .kg-key, .kg-guide, .kg-nav, #kg-status {font-size: 14px; color: var(--muted)}
+#kg-count {font-variant-numeric: tabular-nums}
+.kg-search {position: relative}
+#kg-search {display: flex; width: min(475px, 48%); margin-left: auto}
+.kg-search input {width: 100%}
+#kg-search input {border-radius: 0 9px 9px 0}
+#kg-scope {width: 41%; flex: none; text-overflow: ellipsis; border-radius: 9px 0 0 9px; border-right: 0; background: var(--wash)}
+.kg-options, #kg-tip, .kg-zoom {
+  border-radius: 10px;
   background: white;
-  border: 1px solid #c6d3e7;
-  border-radius: .55rem;
-  line-height: 1.23;
-  font-size: 15px;
-  color: var(--ink);
-  text-decoration: none;
-  box-shadow: 0 2px 3px #14243b09;
+  border: var(--rim);
+  box-shadow: 0 4px 16px #16396612, 0 1px 3px #1639660a;
+  position: absolute;
 }
-a.kg-node:hover {border-color: var(--blue); color: var(--blue)}
-.kg-label {
-  display: block;
-  color: var(--blue);
-  font-size: 13px;
-  font-weight: 550;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: .3rem;
-  padding-bottom: .25rem;
+.kg-options {
+  top: calc(100% + 4px);
+  width: 100%;
+  max-height: 45dvh;
+  overflow: auto;
+  z-index: 4;
 }
-.kg-type {
-  display: block;
-  line-height: 1.25;
-  font-size: 13px;
-  color: var(--muted);
-}
+.kg-options a, .kg-options p {display: block; padding: 10px 12px; margin: 0; color: var(--ink); text-decoration: none}
+.kg-options a + a {border-top: var(--rim)}
+.kg-options a:hover, .kg-options a:focus-visible {background: var(--wash); outline-offset: -3px}
+.kg-options .kg-type, .kg-options small {display: block; margin-top: 3px}
+.kg-more {width: 100%}
+.kg-tools {border: var(--rim); border-radius: 14px 14px 0 0; padding: 9px 12px}
+.kg-switch {display: flex; padding: 3px; border-radius: 9px; background: #edf2f9}
+#kg-local span + span {display: none}
+.kg-switch button {white-space: nowrap; min-height: 34px; padding: 6px 13px; background: transparent; color: var(--muted); border: none; border-radius: 7px}
+.kg-switch button[aria-pressed=true] {background: white; color: var(--blue); box-shadow: 0 1px 4px #16396621}
+#kg-filters {margin-left: auto; position: relative}
+#kg-filters[aria-expanded=true], #kg-expand[aria-pressed=true] {color: var(--blue); background: #eef4ff}
+#kg-filters.kg-active::after {content: ""; position: absolute; right: -3px; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--blue); border: 2px solid white}
+.kg-frame {display: flex; height: var(--frame); border-inline: var(--rim); position: relative; isolation: isolate}
+#kg-view {flex: 1; position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #f8fafd}
+#kg-canvas {display: block; width: 100%; height: 100%; touch-action: none; outline-offset: -3px}
+#kg-tip {pointer-events: none; font-size: 14px; padding: 10px 12px; width: max-content; max-width: min(280px, 90%); max-height: 85%; overflow: hidden}
+#kg-empty {position: absolute; inset: 20% 5% auto; text-align: center}
+.kg-zoom {display: flex; bottom: 12px; right: 12px}
+.kg-zoom button {font-size: 20px; font-weight: 500; border-color: transparent; padding: 0}
+#kg-fit {font-size: 13px; min-width: 58px; font-variant-numeric: tabular-nums}
+.kg-key {border: var(--rim); border-radius: 0 0 14px 14px; padding: 4px 15px; flex-wrap: wrap; gap: 0 14px}
+.kg-key > span {margin-left: auto; font-size: 13px}
+#kg-legend {flex-wrap: wrap; gap: 4px 16px}
+.kg-type {font-size: 13px; color: var(--muted)}
 .kg-type::before {
   content: '';
   display: inline-block;
-  margin-right: .38em;
-  width: .63em;
-  height: .63em;
+  margin-right: .42em;
+  width: .72em;
+  height: .72em;
   border-radius: 50%;
   background: var(--accent,var(--blue));
 }
-.kg-case, .kg-practice, .kg-task {--accent: #c06418}
-.kg-model, .kg-company, .kg-tool {--accent: #7e51b3}
-.kg-result, .kg-benchmark, .kg-metric {--accent: #008477}
-.kg-finding, .kg-hypothesis, .kg-study {--accent: #b34361}
-.kg-source {--accent: #008477}
-.kg-edition {--accent: #b7610a}
-.kg-node strong {
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+#kg-status {margin: 8px 0 0}
+.kg-guide {margin: 15px 0; max-width: 780px}
+.kg-guide p {margin: 8px 0}
+.kg-nav {gap: 20px}
+.kg aside {width: min(350px, 36%); overflow: auto; padding: 8px 18px 20px; border-left: var(--rim); background: white}
+#kg-filter-panel {width: min(310px, 35%); border-left: none; border-right: var(--rim)}
+.kg-line {justify-content: space-between}
+.kg aside > .kg-line:first-child {position: sticky; top: -8px; background: white; z-index: 1}
+.kg-line > :first-child {margin: 0 auto 0 0}
+.kg-line button, #kg-legend-all {border: none; padding: 0; color: var(--blue); background: transparent}
+#kg-close, #kg-done {font-size: 24px; color: var(--muted); font-weight: 400; margin-right: -9px}
+#kg-close:hover, #kg-done:hover {background: var(--wash)}
+#kg-filter-panel > label {display: block; font-weight: 600; margin: 10px 0 4px}
+#kg-filter-panel p {margin: 2px 0 5px; font-size: 13px; color: var(--muted)}
+#kg-filter-panel input:not([type=checkbox]), .kg aside select, #kg-near {width: 100%; text-overflow: ellipsis; margin-bottom: 6px}
+#kg-dates label {display: grid; align-items: center; grid-template-columns: 2rem 1fr}
+#kg-kinds label {display: flex; align-items: center; gap: 8px; min-height: 35px; cursor: pointer}
+#kg-filter-panel .kg-isolates {display: flex; align-items: center; gap: 8px; cursor: pointer}
+#kg-filter-panel input[type=checkbox] {accent-color: var(--blue); width: 17px; height: 17px; min-height: 0; margin: 0}
+#kg-kinds span {color: var(--ink); font-size: 14px}
+#kg-kinds small {margin-left: auto; color: var(--muted)}
+#kg-title {margin: 2px 0 12px}
+#kg-title:focus, #kg-path:focus {outline: none}
+#kg-detail #kg-matches {max-height: min(230px, calc(var(--frame) * .5))}
+.kg-actions {margin-bottom: 12px; gap: 6px}
+.kg-actions button {flex: 1; padding-inline: 5px}
+#kg-focus {background: var(--blue); color: white; border-color: transparent}
+#kg-focus:hover {background: var(--ink)}
+#kg-info, #kg-path {font-size: 14px}
+#kg-info p, #kg-path p {margin: 10px 0; color: var(--muted)}
+#kg-info a {display: block; padding-block: 4px}
+#kg-info a:first-of-type {font-weight: 650}
+#kg-path ol {padding-left: 20px}
+#kg-path span {display: block; font-size: 13px; color: var(--muted); margin-top: 6px}
+#kg-edges {padding: 0; list-style: none; margin: 4px 0}
+#kg-edges li {padding: 10px 0; border-top: var(--rim); font-size: 14px}
+#kg-edges li a {display: block; padding-top: 3px}
+#kg-edges li a + a {font-size: 13px; color: var(--muted)}
+body:has(.kg-expanded) {overflow: hidden}
+.kg-expanded {position: fixed; inset: 0; z-index: 6; max-width: none; background: white; padding: 0; overflow: auto; --frame: calc(100dvh - 112px)}
+.kg-expanded .kg-top {padding: 6px 12px}
+.kg-expanded h1 {font-size: 22px}
+.kg-expanded .kg-tools {border-radius: 0}
+@media (max-width: 1090px) {
+  .kg-key > span {display: none}
+  #kg-count {font-size: 13px}
+  .kg-top {gap: 8px}
+  #kg-search {width: 45%}
 }
-.kg-node strong {margin-top: .2rem}
-.kg-label::first-letter {text-transform: uppercase}
-.kg-current {
-  grid-area: 2 / 2;
-  color: white;
-  background: var(--ink);
-  border-color: var(--ink);
-  min-height: 90px;
-  font-size: 16px;
+@media (max-width: 900px) {
+  .kg-top {flex-wrap: wrap; padding-block: 8px}
+  #kg-search {width: 100%}
+  #kg-count {margin-left: auto}
+  .kg {--frame: max(345px, calc(100dvh - 292px))}
+  .kg-expanded {--frame: max(320px, calc(100dvh - 154px))}
+  #kg-filter-panel {position: absolute; inset: 0 auto 0 0; width: min(325px,100%); z-index: 1; box-shadow: 5px 0 18px #1639660c}
+  .kg-key {padding-block: 8px}
+  #kg-legend {flex: 1}
+  #kg-detail {width: min(325px, 47%)}
+  .kg select {font-size: 16px}
 }
-.kg-current .kg-type {color: #ccd9ed}
-.kg-current strong {-webkit-line-clamp: 6}
-.kg-current .kg-type::before {background: white}
-#kg-map.kg-compact {
-  grid-template-columns: 1fr 1fr;
-  min-height: 496px;
-  grid-template-rows: minmax(min-content,1fr) auto minmax(min-content,1fr);
-  gap: 34px 10px;
-  padding: 10px;
+@media (max-width: 670px) {
+  body:has(.kg) .masthead {padding-block: 5px; gap: 0; display: block}
+  body:has(.kg) .masthead nav {display: flex; gap: 12px; overflow-x: auto; flex-wrap: nowrap; white-space: nowrap; font-size: 13px; scrollbar-width: none}
+  body:has(.kg) .masthead nav a {min-height: 30px}
+  body:has(.kg) .brand {font-size: 19px}
+  .kg:not(.kg-expanded) {padding-inline: 10px}
+  .kg-tools {padding: 6px; gap: 5px}
+  .kg-switch button {padding-inline: 8px}
+  #kg-filters span {display: none}
+  #kg-depth {padding: 4px 2px}
+  .kg-frame {flex-direction: column}
+  #kg-detail {width: 100%; border-left: none; border-top: var(--rim); padding: 5px 14px 16px; max-height: 51%}
+  #kg-title {font-size: 18px}
+  .kg-zoom {bottom: 6px; right: 6px}
+  #kg-count {font-size: 12px}
+  .kg-key {padding: 4px 9px; gap: 5px}
+  #kg-legend {gap: 4px 10px}
+  .kg-key .kg-type {font-size: 12px}
+  .kg-guide {margin: 9px 0}
+  .kg-key > span {display: block; width: 100%; margin-top: -3px}
+  .kg-top h1 {font-size: 21px}
 }
-.kg-compact .kg-node {font-size: 14px; padding: .5rem; max-width: 240px}
-.kg-compact .kg-current {grid-column: 1 / -1; width: 68%; font-size: 16px}
-#kg-detail {font-size: .91rem; line-height: 1.55}
-#kg-detail h2 {margin: .45rem 0 .8rem; font-size: 1.4rem}
-#kg-detail h3 {margin: 1.4rem 0 .5rem; font-size: .97rem}
-#kg-detail .kg-type {font-size: .9rem}
-#kg-detail a {display: block; padding-block: .28rem}
-.kg-source-row {border-top: 1px solid var(--line); padding: .3rem 0}
-#kg-detail .kg-source-row a {padding-block: .1rem}
-.kg-source-row a:last-child {font-size: .82rem; color: var(--muted)}
-.kg-open {font-weight: 650}
-.kg-permalink {color: var(--muted); margin-top: 1rem; font-size: .85rem}
-.kg-list {margin-top: 1.5rem; max-width: 850px}
-.kg-list h2 {font-size: 1.25rem}
-.kg-list ul {padding: 0; list-style: none; font-size: .91rem}
-.kg-list li {border-top: 1px solid var(--line); padding-block: .65rem}
-.kg-list span {color: var(--muted)}
-@media(max-width: 990px) {
-  .kg-layout {grid-template-columns: minmax(0,1fr)}
-}
-@media(max-width: 740px) {
-  .kg {padding: 1.1rem}
-  .kg-tools {flex-wrap: wrap-reverse; gap: .35rem; padding-block: .6rem}
-  #kg-trail {gap: .15rem .75rem; min-height: 0; max-width: 100%; flex-wrap: wrap}
-  #kg-trail a {max-width: min(14rem,100%); padding-block: .1rem}
-  .kg-top {flex-direction: column; align-items: start; gap: 1rem}
-  .kg-bar {padding: .35rem .45rem; gap: .25rem; flex-wrap: wrap}
-  #kg-search {flex-wrap: wrap}
-  #kg-scope {width: 100%; font-size: 16px}
-  #kg-near {order: 1; flex-basis: 100%}
-  #kg-kind {padding-inline: .35rem}
-  .kg-zoom {gap: 0}
-  .kg-key {font-size: .78rem}
-}
-@media(max-width: 400px) {
-  #kg-kind {max-width: calc(100% - 146px)}
-  .kg-zoom button {min-width: 36px; padding: 0}
-}
-@media(max-width: 360px) {
-  .kg {padding-inline: .65rem}
-  #kg-kind {font-size: .79rem; max-width: calc(100% - 134px)}
+@media (max-width: 401px) {
+  body:has(.kg) .masthead nav {gap: 8px; font-size: 12px}
+  .kg-tools:has(#kg-depth:not([hidden])) {gap: 3px; padding-inline: 4px}
+  .kg-tools:has(#kg-depth:not([hidden])) .kg-switch button {font-size: 13px; padding-inline: 6px}
+  .kg-tools:has(#kg-depth:not([hidden])) #kg-local span:first-child {display: none}
+  .kg-tools:has(#kg-depth:not([hidden])) #kg-local span + span {display: inline}
+  .kg-tools:has(#kg-depth:not([hidden])) #kg-depth {min-width: 72px}
+  .kg-tools:has(#kg-depth:not([hidden])) > button {min-width: 34px; padding: 4px}
+  #kg-depth {font-size: 14px}
+  .kg-top h1 {font-size: 19px}
+  .kg-top {gap: 5px}
+  #kg-search input {padding-inline: 7px}
+  #kg-count {font-size: 11px}
 }
