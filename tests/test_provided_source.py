@@ -1,5 +1,6 @@
 """Only the explicitly supplied OpenAI email can be published without a public URL."""
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -60,6 +61,9 @@ def run(site,name):
 with tempfile.TemporaryDirectory() as temporary:
     site=Path(temporary)/'site'
     shutil.copytree(ROOT,site,ignore=shutil.ignore_patterns('.git','_site','__pycache__','content'))
+    # This fixture replaces the entire archive, including the editions linked from Handbook.
+    config = site / 'generator/handbook.py'
+    config.write_text(re.sub(r'^SLUGS = .*$', 'SLUGS = ()', config.read_text(), flags=re.M))
     (site/'content').mkdir()
     legacy=site/'content/2026-10-31-daily.md'
     legacy.write_text('---\ndate: 2026-10-31\ntype: daily\ntitle: Прежний выпуск\n---\n# Прежний выпуск\n\n## Новости\n\n### [Прежняя тема](https://example.com/legacy)\n\nМатериал.\n')

@@ -17,6 +17,25 @@ python3 check.py
 
 Выпуски хранятся по году и месяцу в `content/YYYY/MM/`, генератор сайта — в `generator/`, стили и изображения — в `assets/`. Каталог `tests/` содержит проверки и их контрольные данные.
 
+## Handbook
+
+[Handbook](https://oleshiy.github.io/ai-practice-digest/handbook/) объединяет главы по инженерным задачам и темам. [Бенчмарки](https://oleshiy.github.io/ai-practice-digest/handbook/#benchmarks) ведут к отдельным измерениям. В [HarnessTax](https://oleshiy.github.io/ai-practice-digest/handbook/harnesstax/) можно выбрать бенчмарк, модель и оболочку. Ссылка сохраняет этот выбор.
+
+Главы лежат в `handbook/<slug>.md`. В начале файла между строками `---` укажите `topic` и `description`. Затем добавьте заголовок первого уровня, разделы второго уровня и ссылки на первоисточники. Порядок задаёт `SLUGS` в `generator/handbook.py`. Три первые главы также попадают в меню быстрого доступа. При изменении заголовка сохраните имя файла и адрес главы.
+
+## Knowledge Base
+
+В [Knowledge Base](https://oleshiy.github.io/ai-practice-digest/knowledge-base/) есть поиск и фильтр по типу материала. У каждой записи свой адрес `knowledge-base/<id>/`. [Граф связей](https://oleshiy.github.io/ai-practice-digest/knowledge-base/graph/) открывает выбранную запись по ссылке `knowledge-base/graph/#<id>`. Без JavaScript остаются доступны каталог и страницы записей.
+
+Для новой главы добавьте в `knowledge/chapters.json` запись с `id` вида `chapter-<slug>` и `kind` со значением `chapter`. Заполните `title`, `summary`, `url` и `links` по образцу соседних глав. В каждой паре `links` укажите подпись связи и идентификатор существующей записи. Первая связь с темой из `knowledge/topics.json` определяет раздел оглавления.
+
+В `knowledge/digest.json` собраны ссылки на конкретные новости и их источники. Результаты замеров HarnessTax генератор берёт из таблицы на странице исследования. После сборки и `python3 check.py` запустите дополнительные проверки.
+
+```sh
+python3 tests/test_handbook.py
+python3 -m unittest discover -s tests -p 'test_k*.py'
+```
+
 ## Новый выпуск
 
 Добавьте готовый Markdown в каталог года и месяца из поля `date`, например `content/2026/09/2026-09-11-daily-example.md`. Имя имеет вид `YYYY-MM-DD-латинский-slug.md` или `prefix-YYYY-MM-DD-латинский-slug.md`. Префикс начинается с латинской буквы и может содержать латинские буквы и цифры. Имя файла определяет адрес страницы в корне сайта и должно быть уникальным среди всех месяцев.

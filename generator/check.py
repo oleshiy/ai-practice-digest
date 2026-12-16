@@ -2,7 +2,8 @@
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urljoin,urlsplit,unquote
-from .handbook import INDEX, PATHS, COMPARE_PATH, COMPARE_SOURCE, chapters
+from .handbook import INDEX, PATHS, HARNESS_PATH, COMPARE_PATH, COMPARE_SOURCE, chapters
+from .knowledge import load_nodes, harness_hashes
 import re,struct
 from .provided_source import provided_source,provided_topic,NOTE
 from .compact import LINK, compact_outline
@@ -10,12 +11,20 @@ ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'_site'
 class Page(HTMLParser):
     def __init__(self,text):
+        self.resources = []
+        self.primary = []
+        self.in_primary = False
         super().__init__(convert_charrefs=True);self.links=[];self.ids=set();self.prose=False;self.in_sources=False;self.items=0;self.sections=0;self.viewport=False;self.icons=[];self.images=[];self.feed(text)
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
+        if tag=='nav' and a.get('aria-label')=='Главная навигация':self.in_primary=True
+        if tag=='a' and self.in_primary:self.primary.append(a['href'])
+        if tag=='link' and a.get('rel')=='stylesheet':self.resources.append(a['href'])
+        if tag=='script' and 'src' in a:self.resources.append(a['src'])
         if 'id' in a:
             assert a['id'] not in self.ids,'Duplicate anchor';self.ids.add(a['id'])
         if tag=='a' and 'href' in a:self.links.append(a['href'])
+        if tag=='form' and 'action' in a:self.links.append(a['action'])
         if tag=='link' and a.get('rel')=='icon':self.icons.append(a)
         if tag=='img':self.images.append(a)
         if tag=='article' and a.get('class')=='prose':self.prose=True
@@ -24,6 +33,7 @@ class Page(HTMLParser):
         if self.prose and tag=='h2':self.sections+=1
         if tag=='meta' and a.get('name')=='viewport':self.viewport=True
     def handle_endtag(self,tag):
+        if tag=='nav':self.in_primary=False
         if tag=='details':self.in_sources=False
         if tag=='article':self.prose=False
 
@@ -70,7 +80,7 @@ def check_thematic(edition,page):
         assert edition['details']+edition['shorts']==edition['count'], 'thematic depth counts differ'
 
 def check():
-    from .build import markdown,BASE,EDITIONS,FIGURE,figure_asset
+    from .build import markdown,BASE,EDITIONS,FIGURE,figure_asset,KNOWLEDGE,GRAPH,LIBRARY_ASSETS
     sample='# Выпуск\n\n## Материал\n\n1. [Первый](https://example.com/one)\n\n    Первый абзац.\n\n    Второй абзац.\n\n2. [Второй](https://example.com/two)\n\n    Текст.\n\nКонечная статистика.\n'
     rendered,_=markdown(sample)
     assert rendered.count('<ol>')==1 and rendered.count('<li>')==2
@@ -87,9 +97,22 @@ def check():
         month = edition['date'][:7]
         by_month.setdefault(f'archive-{month}.html', []).append(edition['slug']+'.html')
     edition_paths = {e['slug']+'.html' for e in EDITIONS}
-    aliases = {e['redirect_from']+'.html' for e in EDITIONS if e.get('redirect_from')}
+    redirects = {e['redirect_from']+'.html': e['slug']+'.html' for e in EDITIONS if e.get('redirect_from')}
+    aliases = set(redirects)
     handbook_paths = {path + 'index.html' for path in PATHS}
-    assert set(pages) == edition_paths | aliases | set(by_month) | handbook_paths | {'index.html', 'archive.html', '404.html'}
+    knowledge_paths = set()
+    if handbook_paths:
+        nodes = load_nodes(ROOT)
+        knowledge_paths = {KNOWLEDGE + 'index.html', GRAPH + 'index.html'}
+        knowledge_paths.update(f'{KNOWLEDGE}{key}/index.html' for key in nodes)
+        assert nodes and nodes.keys() <= pages[GRAPH + 'index.html'].ids, 'graph targets missing'
+        for key in nodes:
+            assert f'{key}/' in pages[KNOWLEDGE + 'index.html'].links, key
+        for name in LIBRARY_ASSETS:
+            assert (OUT/'assets'/name).read_bytes() == (ROOT/'assets'/name).read_bytes(), name
+    expected = edition_paths | aliases | set(by_month) | handbook_paths | knowledge_paths | {'index.html', 'archive.html', '404.html'}
+    assert set(pages) == expected, set(pages) ^ expected
+    dynamic_hashes = harness_hashes(ROOT) if HARNESS_PATH in PATHS else set()
     assert (INDEX in pages['index.html'].links) == bool(handbook_paths)
     for chapter in chapters(ROOT):
         assert chapter.slug + '/' in pages[INDEX + 'index.html'].links
@@ -109,6 +132,13 @@ def check():
     assert home_editions == expected_home, 'incorrect latest editions on homepage'
     for name,page in pages.items():
         assert page.viewport,name
+        if handbook_paths and name not in {COMPARE_PATH+'index.html', HARNESS_PATH+'index.html'}:
+            prefix = '../' * name.count('/')
+            assert page.primary[1:3] == [prefix + INDEX, prefix + KNOWLEDGE], name
+        for link in page.resources:
+            resource = urlsplit(urljoin(BASE + name, link))._replace(query='').geturl()
+            assert resource.startswith(BASE+'assets/'), (name,link)
+            assert (OUT/resource.removeprefix(BASE)).is_file(), (name,link)
         if name == COMPARE_PATH + 'index.html':
             assert 'reading' in page.ids and not page.icons, name
             assert (OUT / name).read_bytes() == (ROOT / COMPARE_SOURCE).read_bytes(), name
@@ -133,7 +163,16 @@ def check():
                 if not target or target.endswith('/'):
                     target += 'index.html'
                 assert target in pages,(name,link)
-                if u.fragment:assert unquote(u.fragment) in pages[target].ids,(name,link)
+                if u.fragment:
+                    fragment = unquote(u.fragment)
+                    if target == HARNESS_PATH + 'index.html' and fragment in dynamic_hashes:
+                        continue
+                    # The redirect script preserves the fragment for renamed editions.
+                    if target in redirects:
+                        canonical = redirects[target]
+                        assert canonical in pages[target].links, (target, canonical)
+                        target = canonical
+                    assert fragment in pages[target].ids,(name,link)
     for e in EDITIONS:
         provided_source(e)
         page=pages[e['slug']+'.html']
@@ -166,7 +205,7 @@ def check():
         assert all(u in page.links for u in source_links),e['slug']
         assert source_links and len(source_links)<=len(page.links)
     forbidden=r'n8n-ai-digest|/Users/|runtime/monthly|material_id|unit_id|record_hash|github_pat_|ghp_[A-Za-z0-9]{20}|BEGIN .*PRIVATE KEY'
-    for folder in [ROOT/'content',ROOT/'handbook',OUT]:
+    for folder in [ROOT/'content',ROOT/'handbook',ROOT/'knowledge',OUT]:
         for f in folder.rglob('*'):
             if f.is_file() and f.suffix!='.png':assert not re.search(forbidden,f.read_text()),f
     assert set(p.suffix for p in OUT.rglob('*') if p.is_file())<= {'.html','.css','.js','.png',''}
@@ -178,4 +217,5 @@ def check():
     assert original[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',original[16:24])==(32,32)
     assert original != (ROOT/'assets/favicon-32.png').read_bytes(), 'favicon-32 must use the blocky v2 source'
     css=(OUT/'assets/style.css').read_text();assert '@media(max-width:600px)' in css and 'overflow-wrap:anywhere' in css
-    print('PASS: generated releases; source links, anchors, privacy and responsive metadata')
+    print(f'PASS: {len(edition_paths)} editions, {len(handbook_paths)} Handbook and '
+          f'{len(knowledge_paths)} Knowledge Base pages; links, anchors, assets and privacy')

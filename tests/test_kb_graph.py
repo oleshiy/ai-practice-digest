@@ -1,0 +1,71 @@
+"""The graph and its fragment index must describe the same public objects."""
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from generator.kb_graph import graph_page
+from generator.knowledge import KINDS, load_nodes
+
+
+class GraphHTML(HTMLParser):
+    def __init__(self, nodes):
+        super().__init__()
+        self.ids = []
+        self.hrefs = []
+        self.data = None
+        self.scripts = 0
+        self.in_data = False
+        path, _, _, body = graph_page(nodes)
+        self.path = path
+        self.feed(body)
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if 'id' in values:
+            self.ids.append(values['id'])
+        if tag == 'a':
+            self.hrefs.append(values['href'])
+        if tag == 'script':
+            self.scripts += 1
+            self.in_data = values.get('id') == 'kg-data' and values.get('type') == 'application/json'
+
+    def handle_data(self, data):
+        if self.in_data:
+            self.data = json.loads(data)
+
+    def handle_endtag(self, tag):
+        if tag == 'script':
+            self.in_data = False
+
+
+class GraphPage(unittest.TestCase):
+    def test_fragment_targets_and_directed_links(self):
+        nodes = load_nodes(Path(__file__).resolve().parents[1])
+        page = GraphHTML(nodes)
+        self.assertEqual(page.path, 'knowledge-base/graph/')
+        self.assertEqual(len(page.ids), len(set(page.ids)))
+        self.assertEqual(page.data['kinds'], KINDS)
+        self.assertEqual(page.data['nodes'].keys(), nodes.keys())
+        for key, node in nodes.items():
+            self.assertIn(key, page.ids)
+            self.assertIn(f'../{key}/', page.hrefs)
+            obj = page.data['nodes'][key]
+            self.assertEqual(obj['links'], node['links'])
+            self.assertEqual(obj.get('url'), node.get('url'))
+
+    def test_escaped_labels_and_cyclic_graph(self):
+        title = 'Проверка </script><script>alert(1)</script> & "текст"'
+        nodes = {
+            'case': {'title': title, 'kind': 'case', 'summary': title,
+                     'links': [['Источник', 'paper']], 'extra': 'not part of graph'},
+            'paper': {'title': title, 'kind': 'source', 'summary': title,
+                      'links': [[title, 'case']], 'url': 'https://example.com/a?b=1&c=2'},
+        }
+        page = GraphHTML(nodes)
+        self.assertEqual(page.scripts, 1)
+        self.assertEqual(page.data['nodes']['paper'], nodes['paper'])
+        self.assertEqual(page.data['nodes']['case']['title'], title)
+        self.assertNotIn('extra', page.data['nodes']['case'])

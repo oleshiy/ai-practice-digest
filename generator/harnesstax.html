@@ -69,11 +69,12 @@ summary{font-weight:600;cursor:pointer;color:var(--accent)}
 #analysis a{font-size:inherit}
 </style>
 </head><body>
-<header><b><a href="../">Handbook</a></b> / Бенчмарки <small>3 декабря 2026 · arXiv v1</small></header>
+<header><b><a href="../">Handbook</a></b> / <a href="../#benchmarks">Бенчмарки</a> <small>3 декабря 2026 · arXiv v1</small></header>
 <main id="main">
 <h1>HarnessTax <span>Цена и успех запуска агента</span></h1>
 <p>HarnessTax показывает, во сколько раз дороже запуск одной и той же модели в другой оболочке при сопоставимой доле успешных запусков. Оболочка управляет инструкциями, инструментами и контекстом модели.</p>
 <p class="small" style="margin-top:8px">Мелисса Пан и коллеги · <a href="https://arxiv.org/html/2612.05657v1#S3.T1">7 092 запуска</a> · 90 комбинаций модели, оболочки и бенчмарка</p>
+{{context}}
 <div id="swe/fable/claude-code">
 <section id="panel" aria-label="90 замеров">
 <noscript>Для выбора замера включите JavaScript в браузере.</noscript>
@@ -110,6 +111,7 @@ summary{font-weight:600;cursor:pointer;color:var(--accent)}
 <summary>Разбор · {{title}}</summary>
 <article class="prose"><p>{{description}}</p>{{article}}</article>
 </details>
+{{reading}}
 <a href="../">Все главы Handbook</a>
 </main>
 <script>
@@ -176,10 +178,10 @@ function openAnalysis(){
  target.scrollIntoView();
  return true;
 }
-window.addEventListener('hashchange',()=>{if(!openAnalysis())render()});
+window.addEventListener('hashchange',()=>{if(location.hash!=='#related'&&!openAnalysis())render()});
 document.querySelector('[data-jump]').addEventListener('click',()=>requestAnimationFrame(()=>$('panel').scrollIntoView()));
 render();
-openAnalysis();
+if(!openAnalysis() && location.hash.split('/').length===3) $('panel').scrollIntoView();
 </script>
 </body>
 </html>

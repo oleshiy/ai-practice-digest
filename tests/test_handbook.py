@@ -32,7 +32,11 @@ class Handbook(unittest.TestCase):
         index = (self.out / 'handbook/index.html').read_text()
         self.assertIn('<h2>Бенчмарки</h2>', index)
         self.assertIn('<a href="harnesstax/">HarnessTax</a>', index)
-        self.assertEqual(index.count('href="harnesstax/"'), 1)
+        shortcut = re.search(r'<nav class="book-chapters".*?</nav>', index, re.S)[0]
+        topics = index.split('id="topics"', 1)[1].split('id="tasks"', 1)[0]
+        for i, item in enumerate(chapters(self.root)):
+            self.assertEqual(shortcut.count(f'href="{item.slug}/"'), int(i < 3))
+            self.assertEqual(topics.count(f'href="{item.slug}/"'), 1)
         page = (self.out / 'handbook/harnesstax/index.html').read_text()
         self.assertIn('<a href="../">Handbook</a>', page)
         self.assertIn('<details id="analysis">', page)
@@ -50,6 +54,28 @@ class Handbook(unittest.TestCase):
         self.assertIn("form-action 'none'", comparison)
         self.assertNotRegex(comparison, r'<form\b|<script[^>]+src=|fetch\(|XMLHttpRequest|sendBeacon')
 
+    def test_knowledge_navigation_and_local_assets(self):
+        result = self.command('build.py')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for path, scripts in (
+                ('index.html', []), ('archive.html', []), ('handbook/index.html', []),
+                ('handbook/decision-models/index.html', []), ('knowledge-base/index.html', ['kb.js']),
+                ('knowledge-base/graph/index.html', ['kb-graph.js'])):
+            page = (self.out / path).read_text()
+            prefix = '../' * path.count('/')
+            nav = page.split('<nav aria-label="Главная навигация">', 1)[1].split('</nav>', 1)[0]
+            self.assertIn(f'href="{prefix}handbook/"', nav)
+            self.assertIn(f'href="{prefix}knowledge-base/"', nav)
+            self.assertLess(nav.index('>Handbook</a>'), nav.index('>Knowledge Base</a>'))
+            self.assertEqual(re.findall(r'<script defer src="[^"]*assets/([^?]+)\?', page), scripts)
+        page = self.out / 'knowledge-base/index.html'
+        original = page.read_text()
+        for bad in ('../handbook/harnesstax/#science/sonnet/pi', 'graph/#missing-node'):
+            page.write_text(original.replace('</main>', f'<a href="{bad}">Test</a></main>'))
+            result = self.command('check.py')
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(bad, result.stderr)
+
     def test_empty_handbook_removes_pages_and_navigation(self):
         config = self.root / 'generator/handbook.py'
         config.write_text(re.sub(r'^SLUGS = .*$', 'SLUGS = ()', config.read_text(), flags=re.M))
@@ -60,9 +86,12 @@ class Handbook(unittest.TestCase):
             result = self.command(command)
             self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse((self.out / 'handbook').exists())
+        self.assertFalse((self.out / 'knowledge-base').exists())
+        self.assertFalse(any((self.out / 'assets').glob('kb*')))
         self.assertFalse((self.out / 'assets/handbook.css').exists())
         for page in self.out.rglob('*.html'):
             self.assertNotIn('handbook/', page.read_text(), page)
+            self.assertNotIn('knowledge-base/', page.read_text(), page)
 
     @patch('generator.handbook.SLUGS', ('sample',))
     def test_escaped_text_and_invalid_inputs(self):

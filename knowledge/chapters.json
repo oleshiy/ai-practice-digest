@@ -1,0 +1,1288 @@
+[
+  {
+    "id": "chapter-decision-models",
+    "kind": "chapter",
+    "title": "Decision Models для классификации и выбора действий",
+    "summary": "Когда стоит поручить выбор отдельной модели? В Xbox Research измерили скорость разметки отзывов, а в Arize проверили, как часто агент обрывает ответ после выбора инструмента.",
+    "url": "handbook/decision-models/",
+    "links": [
+      [
+        "объясняет принцип работы",
+        "decision-models"
+      ],
+      [
+        "разбирает оценку качества",
+        "evaluation"
+      ],
+      [
+        "сопоставляет затраты",
+        "costs"
+      ],
+      [
+        "рассматривает подход компании",
+        "microsoft"
+      ],
+      [
+        "разбирает опыт компании",
+        "arize"
+      ],
+      [
+        "показывает пример дообучения в компании",
+        "writer"
+      ],
+      [
+        "сравнивает скорость разметки",
+        "microsoft-decision-1"
+      ],
+      [
+        "разбирает выбор инструмента",
+        "gpt-6-luna"
+      ],
+      [
+        "описывает режимы чтения документа",
+        "nemotron-3-5-decision"
+      ],
+      [
+        "показывает отбор сообщений в системе",
+        "langsmith-engine"
+      ],
+      [
+        "связывает отбор с проверкой поручения в системе",
+        "ai-guard"
+      ],
+      [
+        "разбирает эксперимент",
+        "xbox-review-labels"
+      ],
+      [
+        "сравнивает форматы входных данных",
+        "decision-inputs"
+      ],
+      [
+        "сопоставляет проверки диалогов",
+        "dialogue-evals"
+      ],
+      [
+        "показывает последствия выбора",
+        "arize-tool-selection"
+      ],
+      [
+        "предлагает провести проверку",
+        "tool-selection-test"
+      ],
+      [
+        "продолжает тему полномочий в главе",
+        "chapter-agent-security-identity"
+      ]
+    ]
+  },
+  {
+    "id": "chapter-agent-security-identity",
+    "kind": "chapter",
+    "title": "Agent Security & Identity. Права агента и границы поручения",
+    "summary": "Netflix отличает запросы агента от запросов разработчика. Пример Datadog показывает, как по трассировке выяснить, кто попросил изменить заявку и сохранил ли сервис изменение.",
+    "url": "handbook/agent-security-identity/",
+    "links": [
+      [
+        "объясняет границы доступа",
+        "agent-security-identity"
+      ],
+      [
+        "показывает роль трассировки",
+        "observability"
+      ],
+      [
+        "разбирает опыт компании",
+        "netflix"
+      ],
+      [
+        "приводит пример компании",
+        "datadog"
+      ],
+      [
+        "объясняет режимы работы",
+        "ai-guard"
+      ],
+      [
+        "описывает изоляцию при запуске",
+        "claude-code"
+      ],
+      [
+        "разбирает устройство песочницы",
+        "netflix-sandbox"
+      ],
+      [
+        "показывает смену правил",
+        "netflix-policies"
+      ],
+      [
+        "разбирает пример с заявкой",
+        "ai-guard-ticket"
+      ],
+      [
+        "предлагает проверить границы поручения",
+        "ticket-intent-test"
+      ]
+    ]
+  },
+  {
+    "id": "chapter-harnesstax",
+    "kind": "chapter",
+    "title": "HarnessTax. Цена и успех запуска агента",
+    "summary": "Сколько стоит запуск одной модели в разных оболочках? В главе можно сравнить результаты по бенчмаркам и выяснить, какую часть расходов авторы отнесли к описаниям инструментов.",
+    "url": "handbook/harnesstax/",
+    "links": [
+      [
+        "сопоставляет расходы",
+        "costs"
+      ],
+      [
+        "разбирает работу с инструментами",
+        "tools-and-skills"
+      ],
+      [
+        "сравнивает результаты испытаний",
+        "benchmarks"
+      ],
+      [
+        "рассматривает оболочку компании",
+        "anthropic"
+      ],
+      [
+        "рассматривает оболочку компании",
+        "openai"
+      ],
+      [
+        "разбирает расходы модели",
+        "fable"
+      ],
+      [
+        "показывает долю расходов в оболочке",
+        "claude-code"
+      ],
+      [
+        "разбирает сокращение описаний в оболочке",
+        "codex"
+      ],
+      [
+        "показывает цену запуска",
+        "run-cost"
+      ],
+      [
+        "показывает долю успехов",
+        "run-success"
+      ],
+      [
+        "приводит замер",
+        "ht-swe-fable-claude-code"
+      ],
+      [
+        "разбирает расходы на неиспользованные инструменты",
+        "ht-unused-tools"
+      ],
+      [
+        "разбирает изменение описаний",
+        "ht-shorter-tools"
+      ],
+      [
+        "предлагает сравнить варианты",
+        "test-tool-catalog"
+      ],
+      [
+        "позволяет проверить гипотезу",
+        "on-demand-descriptions"
+      ]
+    ]
+  },
+  {
+    "id": "anthropic",
+    "kind": "company",
+    "title": "Anthropic",
+    "summary": "В HarnessTax измерили стоимость запусков моделей Claude в разных оболочках и отдельно оценили расходы на описания инструментов в Claude Code.",
+    "links": [
+      [
+        "представлена в исследовании",
+        "harnesstax"
+      ]
+    ]
+  },
+  {
+    "id": "openai",
+    "kind": "company",
+    "title": "OpenAI",
+    "summary": "В сравнении проверок диалогов авторы работали с GPT-6 Luna через OpenAI Decisions. В HarnessTax исследовали другие версии моделей GPT и оболочку Codex.",
+    "links": [
+      [
+        "предоставляет через OpenAI Decisions",
+        "gpt-6-luna"
+      ],
+      [
+        "представлена в исследовании",
+        "harnesstax"
+      ]
+    ]
+  },
+  {
+    "id": "ht-unused-tools",
+    "kind": "result",
+    "title": "На описания 18 инструментов пришлось 31,2% расходов на токены",
+    "summary": "В Claude Code 2.1.224 за 90 запусков на 30 задачах SWE-bench Lite модель Claude Fable 5 не вызвала 18 из 23 инструментов. Авторы отнесли к их описаниям и схемам 31,2% расходов на токены. Экономию при удалении этих описаний не измеряли.",
+    "url": "handbook/harnesstax/#section-1",
+    "links": [
+      [
+        "измерен на задачах",
+        "swe"
+      ],
+      [
+        "получен с моделью",
+        "fable"
+      ],
+      [
+        "относится к оболочке",
+        "claude-code"
+      ],
+      [
+        "получен в исследовании",
+        "harnesstax"
+      ],
+      [
+        "дополняет замер",
+        "ht-swe-fable-claude-code"
+      ],
+      [
+        "приведён в таблице",
+        "source-ht-unused-tools"
+      ]
+    ]
+  },
+  {
+    "id": "source-ht-unused-tools",
+    "kind": "source",
+    "title": "HarnessTax. Таблица 26",
+    "summary": "Расчёт стоимости описаний инструментов с учётом субагентов, записи в кеш и чтения из него.",
+    "url": "https://arxiv.org/html/2612.05657v1#A2.T26",
+    "links": []
+  },
+  {
+    "id": "ht-shorter-tools",
+    "kind": "result",
+    "title": "В Codex первый запрос стал короче на 492 токена",
+    "summary": "В Codex 0.146.0 сократили описания, сохранив имена и схемы. На 15 задачах Terminal-Bench 2.0 цена запуска выросла в среднем на 2% у обеих моделей GPT-5.6. 95%-е интервалы изменения цены у Sol от −5 до +12%, у Luna от −8 до +11%. Значимых изменений цены и доли успехов не нашли.",
+    "links": [
+      [
+        "получен в исследовании",
+        "harnesstax"
+      ],
+      [
+        "относится к оболочке",
+        "codex"
+      ],
+      [
+        "измерен на задачах",
+        "tb2"
+      ],
+      [
+        "получен с моделью",
+        "sol"
+      ],
+      [
+        "получен с моделью",
+        "luna"
+      ],
+      [
+        "приведён в таблице",
+        "source-ht-shorter-tools"
+      ],
+      [
+        "описан в разделе об условиях опыта",
+        "source-ht-shorter-design"
+      ]
+    ]
+  },
+  {
+    "id": "source-ht-shorter-tools",
+    "kind": "source",
+    "title": "HarnessTax. Таблица 31",
+    "summary": "Цена запуска и успешность после сокращения описаний в Codex.",
+    "url": "https://arxiv.org/html/2612.05657v1#A2.T31",
+    "links": []
+  },
+  {
+    "id": "source-ht-shorter-design",
+    "kind": "source",
+    "title": "HarnessTax. Условия опыта с Codex",
+    "summary": "В Codex 0.146.0 сохранили имена инструментов и схемы параметров. Для каждой модели и каждого варианта сделали по четыре запуска на задачу.",
+    "url": "https://arxiv.org/html/2612.05657v1#A4.SS3",
+    "links": []
+  },
+  {
+    "id": "on-demand-descriptions",
+    "kind": "hypothesis",
+    "title": "Снизится ли цена решения при загрузке описаний по запросу?",
+    "summary": "Если редко используемые инструменты показать сначала только по имени, на описания уйдёт меньше токенов. Дополнительный запрос за описанием может свести экономию к нулю. На выборке Claude Code авторы этот вариант не проверяли.",
+    "url": "handbook/harnesstax/#section-2",
+    "links": [
+      [
+        "опирается на оценку расходов",
+        "ht-unused-tools"
+      ],
+      [
+        "касается состава контекста",
+        "context-and-memory"
+      ]
+    ]
+  },
+  {
+    "id": "test-tool-catalog",
+    "kind": "practice",
+    "title": "Сравнить полный каталог с загрузкой описаний по запросу",
+    "summary": "Зафиксируйте модель, оболочку, тарифы, кеш и лимит попыток. Для каждого повтора разделите расходы за все попытки на число решённых задач. Следите за долей успехов на всей выборке и отдельно на задачах с редкими инструментами.",
+    "url": "handbook/harnesstax/#section-2",
+    "links": [
+      [
+        "проверяет гипотезу",
+        "on-demand-descriptions"
+      ],
+      [
+        "помогает оценить расходы",
+        "costs"
+      ]
+    ]
+  },
+  {
+    "id": "microsoft",
+    "kind": "company",
+    "title": "Microsoft",
+    "summary": "Компания дообучила Qwen3.5-9B для оценки всех вариантов ответа за один проход. Команда Xbox Research проверила новую модель на отзывах игроков.",
+    "links": [
+      [
+        "дообучила",
+        "qwen-3-5-9b"
+      ],
+      [
+        "выпустила",
+        "microsoft-decision-1"
+      ],
+      [
+        "описала эксперимент",
+        "xbox-review-labels"
+      ]
+    ]
+  },
+  {
+    "id": "qwen-3-5-9b",
+    "kind": "model",
+    "title": "Qwen3.5-9B",
+    "summary": "Исходная модель, которую Microsoft дообучила для классификации по заданному списку ответов.",
+    "links": [
+      [
+        "стала основой",
+        "microsoft-decision-1"
+      ]
+    ]
+  },
+  {
+    "id": "microsoft-decision-1",
+    "kind": "model",
+    "title": "Microsoft-Decision-1",
+    "summary": "За один проход оценивает все заданные варианты ответа. Если в списке тем нет новой категории, такой способ разметки её не обнаружит.",
+    "links": [
+      [
+        "относится к классу",
+        "decision-models"
+      ],
+      [
+        "описана в публикации",
+        "source-microsoft-decision-1"
+      ]
+    ]
+  },
+  {
+    "id": "gpt-6-sol",
+    "kind": "model",
+    "title": "GPT-6 Sol",
+    "summary": "В опыте Xbox Research модель получила те же отзывы о гоночной игре и ту же инструкцию, что и Microsoft-Decision-1.",
+    "links": [
+      [
+        "участвовала в сравнении",
+        "source-microsoft-decision-1"
+      ]
+    ]
+  },
+  {
+    "id": "xbox-review-labels",
+    "kind": "study",
+    "title": "Xbox Research. Разметка 753 отзывов игроков",
+    "summary": "Исследователи заранее составили список тем и дали двум моделям одну инструкцию. Для отзывов о гоночной игре команда опубликовала среднее время разметки.",
+    "url": "handbook/decision-models/#main",
+    "aliases": [
+      "Xbox Research"
+    ],
+    "links": [
+      [
+        "включает модель",
+        "microsoft-decision-1"
+      ],
+      [
+        "включает модель",
+        "gpt-6-sol"
+      ],
+      [
+        "показывает разницу во времени",
+        "xbox-latency"
+      ],
+      [
+        "описан в публикации",
+        "source-microsoft-decision-1"
+      ]
+    ]
+  },
+  {
+    "id": "xbox-latency",
+    "kind": "result",
+    "title": "На один отзыв ушло в среднем 159 мс у Microsoft-Decision-1 и 2,8 с у GPT-6 Sol",
+    "summary": "Xbox Research сочла качество разметки сопоставимым по исследованию в целом. Отдельной оценки качества на 753 отзывах о гоночной игре нет.",
+    "url": "handbook/decision-models/#main",
+    "links": [
+      [
+        "сравнивает время разметки модели",
+        "microsoft-decision-1"
+      ],
+      [
+        "сравнивает время разметки модели",
+        "gpt-6-sol"
+      ],
+      [
+        "приведён в публикации",
+        "source-microsoft-decision-1"
+      ]
+    ]
+  },
+  {
+    "id": "source-microsoft-decision-1",
+    "kind": "source",
+    "title": "Microsoft о Decision-1 и разметке отзывов Xbox",
+    "summary": "Как Microsoft дообучила модель для оценки готовых вариантов и сравнила её с GPT-6 Sol.",
+    "url": "https://commandline.microsoft.com/microsoft-decision-1-model-foundry/",
+    "links": []
+  },
+  {
+    "id": "langchain",
+    "kind": "company",
+    "title": "LangChain",
+    "summary": "Команда описала, как небольшая модель помогает отбирать реплики в ветках Slack для агента LangSmith Engine.",
+    "links": [
+      [
+        "описала устройство",
+        "langsmith-engine"
+      ]
+    ]
+  },
+  {
+    "id": "langsmith-engine",
+    "kind": "tool",
+    "title": "LangSmith Engine",
+    "summary": "Если бот уже отвечал в ветке Slack, небольшая модель решает, стоит ли показать ему новую реплику без упоминания. Даже после отбора агент может промолчать.",
+    "url": "handbook/decision-models/#main",
+    "links": [
+      [
+        "иллюстрирует выбор из вариантов",
+        "decision-models"
+      ],
+      [
+        "описан в публикации",
+        "source-langsmith-engine"
+      ]
+    ]
+  },
+  {
+    "id": "source-langsmith-engine",
+    "kind": "source",
+    "title": "LangChain об отборе сообщений в Slack",
+    "summary": "В каких случаях агент LangSmith Engine читает новую реплику в ветке.",
+    "url": "https://www.langchain.com/blog/how-we-rebuilt-langsmith-chat-into-a-persistent-agent",
+    "links": []
+  },
+  {
+    "id": "decision-inputs",
+    "kind": "case",
+    "title": "Несколько вопросов к одной записи или документу",
+    "summary": "Gemini Decision 2 принимает звук, Clef 2 работает с текстом, JSON и изображениями. У Nemotron 3.5 Decision от режима зависит, сколько раз модель прочитает документ.",
+    "url": "handbook/decision-models/#section-1",
+    "links": [
+      [
+        "сравнивает входные данные",
+        "gemini-decision-2"
+      ],
+      [
+        "сравнивает входные данные",
+        "clef-2"
+      ],
+      [
+        "разбирает два режима работы",
+        "nemotron-3-5-decision"
+      ],
+      [
+        "связывает формат с выбором модели",
+        "model-selection"
+      ]
+    ]
+  },
+  {
+    "id": "google",
+    "kind": "company",
+    "title": "Google",
+    "summary": "Для Gemini Decision 2 компания описала несколько проверок одной аудиозаписи без отдельной расшифровки.",
+    "links": [
+      [
+        "выпустила",
+        "gemini-decision-2"
+      ]
+    ]
+  },
+  {
+    "id": "gemini-decision-2",
+    "kind": "model",
+    "title": "Gemini Decision 2",
+    "summary": "По записи звонка модель может выбрать отдел для переадресации и проверить соблюдение правил. На момент выпуска Google учитывала запись в цене один раз для всех вопросов в запросе.",
+    "url": "handbook/decision-models/#section-1",
+    "aliases": [
+      "Google Gemini Decision 2"
+    ],
+    "links": [
+      [
+        "относится к классу",
+        "decision-models"
+      ],
+      [
+        "описана в публикации",
+        "source-gemini-decision-2"
+      ]
+    ]
+  },
+  {
+    "id": "source-gemini-decision-2",
+    "kind": "source",
+    "title": "Google о Gemini Decision 2",
+    "summary": "Пример с аудиозаписью звонка и условия тарификации при выпуске модели.",
+    "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/",
+    "links": []
+  },
+  {
+    "id": "cloudflare",
+    "kind": "company",
+    "title": "Cloudflare",
+    "summary": "Компания выпустила Clef 2 с открытыми весами для оценки нескольких вопросов за один проход.",
+    "links": [
+      [
+        "выпустила",
+        "clef-2"
+      ]
+    ]
+  },
+  {
+    "id": "clef-2",
+    "kind": "model",
+    "title": "Clef 2",
+    "summary": "Модель с открытыми весами отвечает на несколько вопросов за один проход. Принимает текст, JSON и изображения.",
+    "url": "handbook/decision-models/#section-1",
+    "aliases": [
+      "Cloudflare Clef 2"
+    ],
+    "links": [
+      [
+        "относится к классу",
+        "decision-models"
+      ],
+      [
+        "имеет открытые веса",
+        "open-models"
+      ],
+      [
+        "описана в публикации",
+        "source-clef-2"
+      ]
+    ]
+  },
+  {
+    "id": "source-clef-2",
+    "kind": "source",
+    "title": "Cloudflare о Clef 2 в Workers AI",
+    "summary": "Какие форматы принимает модель и как она отвечает на несколько вопросов.",
+    "url": "https://developers.cloudflare.com/changelog/post/2026-12-11-clef-2-workers-ai/",
+    "links": []
+  },
+  {
+    "id": "nvidia",
+    "kind": "company",
+    "title": "NVIDIA",
+    "summary": "Компания выпустила Nemotron 3.5 Decision для быстрого и точного режимов оценки ответов.",
+    "links": [
+      [
+        "выпустила",
+        "nemotron-3-5-decision"
+      ]
+    ]
+  },
+  {
+    "id": "nemotron-3-5-decision",
+    "kind": "model",
+    "title": "Nemotron 3.5 Decision",
+    "summary": "В быстром режиме модель читает документ один раз для всех вопросов. В точном режиме перечитывает его с каждым вопросом, чтобы учесть значимые для ответа фрагменты.",
+    "url": "handbook/decision-models/#section-1",
+    "aliases": [
+      "NVIDIA Nemotron 3.5 Decision"
+    ],
+    "links": [
+      [
+        "относится к классу",
+        "decision-models"
+      ],
+      [
+        "относится к открытым моделям",
+        "open-models"
+      ],
+      [
+        "стала основой",
+        "palmyra-signal"
+      ],
+      [
+        "описана в публикации",
+        "source-nemotron-3-5-decision"
+      ]
+    ]
+  },
+  {
+    "id": "source-nemotron-3-5-decision",
+    "kind": "source",
+    "title": "NVIDIA о двух режимах Nemotron 3.5 Decision",
+    "summary": "Как модель обрабатывает один документ с несколькими вопросами.",
+    "url": "https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents/#one_model_two_modes",
+    "links": []
+  },
+  {
+    "id": "writer",
+    "kind": "company",
+    "title": "WRITER",
+    "summary": "Компания дообучила Nemotron для маркетинга и продаж. Получившаяся модель помогает расставлять приоритеты при работе с потенциальными клиентами.",
+    "links": [
+      [
+        "дообучила",
+        "nemotron-3-5-decision"
+      ],
+      [
+        "создала",
+        "palmyra-signal"
+      ]
+    ]
+  },
+  {
+    "id": "palmyra-signal",
+    "kind": "model",
+    "title": "Palmyra Signal",
+    "summary": "По переписке и заметкам о звонках модель WRITER рекомендует, с кем из потенциальных клиентов связаться в первую очередь.",
+    "url": "handbook/decision-models/#section-1",
+    "aliases": [
+      "WRITER Palmyra Signal"
+    ],
+    "links": [
+      [
+        "решает задачу выбора",
+        "decision-models"
+      ],
+      [
+        "описана в публикации",
+        "source-palmyra-signal"
+      ]
+    ]
+  },
+  {
+    "id": "source-palmyra-signal",
+    "kind": "source",
+    "title": "WRITER о Palmyra Signal",
+    "summary": "Как компания применила дообученную модель для работы с потенциальными клиентами.",
+    "url": "https://writer.com/blog/palmyra-signal/#h-meet-palmyra-signal",
+    "links": []
+  },
+  {
+    "id": "dialogue-evals",
+    "kind": "study",
+    "title": "Поиск ошибок в 98 диалогах агента по аренде жилья",
+    "summary": "Hamel Husain и Antaripa Saha сравнили шесть моделей. Люди нашли ошибки в 61 записи. Авторы выбрали трёх финалистов на всей выборке, затем подбирали порог на четырёх частях и проверяли на пятой.",
+    "url": "handbook/decision-models/#section-2",
+    "aliases": [
+      "Hamel Husain",
+      "Antaripa Saha"
+    ],
+    "links": [
+      [
+        "сравнивает качество проверок",
+        "evaluation"
+      ],
+      [
+        "использует метрики",
+        "dialogue-precision-recall"
+      ],
+      [
+        "включает финалиста",
+        "gpt-6-luna"
+      ],
+      [
+        "включает финалиста",
+        "decider-1-1-27b"
+      ],
+      [
+        "включает финалиста",
+        "d1-ultra"
+      ],
+      [
+        "сопоставляет качество и цену",
+        "dialogue-evals-cost"
+      ],
+      [
+        "учитывает смену критерия",
+        "dialogue-thresholds"
+      ],
+      [
+        "описан в исследовании",
+        "source-dialogue-evals"
+      ]
+    ]
+  },
+  {
+    "id": "dialogue-precision-recall",
+    "kind": "metric",
+    "title": "Точность и полнота предупреждений",
+    "summary": "Точность показывает, какая доля предупреждений подтвердилась. Полнота показывает, какую долю всех записей с ошибками модель нашла. Авторы проверки диалогов поставили цель не ниже 80% по каждому показателю.",
+    "url": "handbook/decision-models/#section-2",
+    "aliases": [
+      "Precision",
+      "Recall"
+    ],
+    "links": [
+      [
+        "помогают оценивать качество",
+        "evaluation"
+      ],
+      [
+        "определены в исследовании",
+        "source-dialogue-evals"
+      ]
+    ]
+  },
+  {
+    "id": "gpt-6-luna",
+    "kind": "model",
+    "title": "GPT-6 Luna",
+    "summary": "В проверке диалогов модель через OpenAI Decisions оценивала вероятность ошибки. В магазине Arize она выбирала инструмент, а аргументы и вызов оставались за разговорной моделью.",
+    "url": "handbook/decision-models/#section-2",
+    "aliases": [
+      "OpenAI Decisions"
+    ],
+    "links": [
+      [
+        "показала результат при проверке диалогов",
+        "dialogue-evals-cost"
+      ],
+      [
+        "участвовала в выборе инструмента",
+        "arize-tool-selection"
+      ],
+      [
+        "решает задачи выбора",
+        "decision-models"
+      ]
+    ]
+  },
+  {
+    "id": "decider-1-1-27b",
+    "kind": "model",
+    "title": "Perplexity Decider 1.1 27B",
+    "summary": "На 98 записях агента по аренде жилья в среднем подтвердились 75,4% предупреждений, модель нашла 82,5% записей с ошибками. Авторы оценили расходы на 100 проверок в 0,82 цента США.",
+    "url": "handbook/decision-models/#section-2",
+    "links": [
+      [
+        "участвовала в сравнении",
+        "dialogue-evals-cost"
+      ],
+      [
+        "результаты приведены в данных",
+        "source-dialogue-data"
+      ]
+    ]
+  },
+  {
+    "id": "d1-ultra",
+    "kind": "model",
+    "title": "Liquid d1-ultra",
+    "summary": "На 98 записях агента по аренде жилья в среднем подтвердились 75,9% предупреждений, модель нашла 81,7% записей с ошибками. Авторы оценили расходы на 100 проверок в 1,52 цента США.",
+    "url": "handbook/decision-models/#section-2",
+    "links": [
+      [
+        "участвовала в сравнении",
+        "dialogue-evals-cost"
+      ],
+      [
+        "результаты приведены в данных",
+        "source-dialogue-data"
+      ]
+    ]
+  },
+  {
+    "id": "dialogue-evals-cost",
+    "kind": "result",
+    "title": "Только GPT-6 Luna в среднем достигла цели по точности и полноте",
+    "summary": "На 98 записях агента по аренде жилья подтвердились 86,9% предупреждений GPT-6 Luna. Модель нашла 86,2% записей с ошибками при цели 80% по обеим метрикам. В цену 100 проверок (3,72 цента США) вошли две внутренние проверки, исключённые из оценки качества.",
+    "url": "handbook/decision-models/#section-2",
+    "links": [
+      [
+        "сопоставляет точность и полноту",
+        "dialogue-precision-recall"
+      ],
+      [
+        "зависит от выбора порога",
+        "dialogue-thresholds"
+      ],
+      [
+        "подтверждается данными",
+        "source-dialogue-data"
+      ],
+      [
+        "опирается на расчёт цены",
+        "source-dialogue-cost"
+      ]
+    ]
+  },
+  {
+    "id": "dialogue-thresholds",
+    "kind": "result",
+    "title": "Когда порог не позволял достичь обеих целей",
+    "summary": "Подобрать порог для точности и полноты не ниже 80% по каждой метрике не удалось у Perplexity в 36 из 100 разбиений, у Liquid в 29. Тогда авторы выбирали порог по максимуму F1. Эти результаты вошли в средние значения.",
+    "url": "handbook/decision-models/#section-2",
+    "aliases": [
+      "F1"
+    ],
+    "links": [
+      [
+        "относится к модели",
+        "decider-1-1-27b"
+      ],
+      [
+        "относится к модели",
+        "d1-ultra"
+      ],
+      [
+        "описан в примечании",
+        "source-dialogue-thresholds"
+      ]
+    ]
+  },
+  {
+    "id": "source-dialogue-evals",
+    "kind": "source",
+    "title": "Hamel Husain и Antaripa Saha о поиске ошибок",
+    "summary": "Устройство эксперимента на записях диалогов и действий агента по аренде жилья.",
+    "url": "https://hamel.dev/blog/posts/decision-model-evals/#what-we-tested",
+    "links": []
+  },
+  {
+    "id": "source-dialogue-data",
+    "kind": "source",
+    "title": "Данные графиков сравнения моделей",
+    "summary": "Исходные значения для проверки результатов финалистов в формате JSON.",
+    "url": "https://hamel.dev/blog/posts/decision-model-evals/charts/chart-data.json",
+    "links": []
+  },
+  {
+    "id": "source-dialogue-cost",
+    "kind": "source",
+    "title": "Стоимость 100 проверок диалогов",
+    "summary": "Расчёт в центах США по расходу токенов и тарифам API.",
+    "url": "https://hamel.dev/blog/posts/decision-model-evals/#performance-versus-cost",
+    "links": []
+  },
+  {
+    "id": "source-dialogue-thresholds",
+    "kind": "source",
+    "title": "Примечание к выбору порога предупреждений",
+    "summary": "Когда авторы снимали ограничения по точности и полноте и выбирали максимум F1.",
+    "url": "https://hamel.dev/blog/posts/decision-model-evals/#fn9",
+    "links": []
+  },
+  {
+    "id": "arize",
+    "kind": "company",
+    "title": "Arize",
+    "summary": "Команда сравнила три способа выбрать инструмент в демонстрационном магазине. У всех версий агента совпадали разговорная модель, инструкция и пять инструментов.",
+    "links": [
+      [
+        "провела эксперимент",
+        "arize-tool-selection"
+      ]
+    ]
+  },
+  {
+    "id": "arize-tool-selection",
+    "kind": "study",
+    "title": "Arize. Кто выбирает инструмент в магазине",
+    "summary": "Каждое из 100 сообщений проверили трижды на каждой версии агента. Выбор делала разговорная модель, GPT-6 Luna или одна из них в зависимости от уверенности Luna. Порог 0,7 подобрали на тех же сообщениях.",
+    "url": "handbook/decision-models/#section-3",
+    "links": [
+      [
+        "проверяет выбор инструмента",
+        "decision-models"
+      ],
+      [
+        "показывает сбой при отмене заказа",
+        "arize-cancellation"
+      ],
+      [
+        "измеряет частоту сбоев",
+        "arize-unfinished"
+      ],
+      [
+        "описан в публикации",
+        "source-arize"
+      ]
+    ]
+  },
+  {
+    "id": "arize-cancellation",
+    "kind": "case",
+    "title": "Агент обещал найти заказ и останавливался",
+    "summary": "При обязательном выборе GPT-6 Luna трижды ответила «без инструмента» на просьбу отменить заказ. В версии с порогом 0,7 вероятность этого варианта была 0,58, уверенность Luna — 0,5. Из-за низкой уверенности выбор перешёл к разговорной модели. Она нашла заказ. Отмена не подтверждена.",
+    "url": "handbook/decision-models/#section-3",
+    "links": [
+      [
+        "показывает ошибку выбора",
+        "gpt-6-luna"
+      ],
+      [
+        "приведён в публикации",
+        "source-arize"
+      ]
+    ]
+  },
+  {
+    "id": "arize-unfinished",
+    "kind": "result",
+    "title": "У Arize число пустых или незавершённых ответов упало с 21 до 3 из 300",
+    "summary": "Когда выбор при низкой уверенности Luna вернули разговорной модели, медианное время на ход выросло с 5,6 до 7,1 с. У исходного агента, который всегда выбирал сам, таких сбоев не было при медиане 6,5 с.",
+    "url": "handbook/decision-models/#section-3",
+    "links": [
+      [
+        "показывает последствия выбора модели",
+        "gpt-6-luna"
+      ],
+      [
+        "приведён в публикации",
+        "source-arize"
+      ]
+    ]
+  },
+  {
+    "id": "source-arize",
+    "kind": "source",
+    "title": "Arize о выборе инструмента и трассировке решений",
+    "summary": "Три варианта агента в демонстрационном магазине, пример отмены заказа и замеры времени ответа.",
+    "url": "https://arize.com/blog/ai-agent-tool-selection-decision-tracing/#what-changed-when-a-decision-model-handled-tool-selection",
+    "links": []
+  },
+  {
+    "id": "defer-tool-selection",
+    "kind": "hypothesis",
+    "title": "Когда стоит вернуть выбор инструмента разговорной модели?",
+    "summary": "Возможно, при низкой уверенности отдельной модели передача выбора разговорной модели сократит число сбоев. Порог из опыта Arize стоит проверить на новых запросах с учётом времени и стоимости решения.",
+    "url": "handbook/decision-models/#section-5",
+    "links": [
+      [
+        "опирается на результат",
+        "arize-unfinished"
+      ],
+      [
+        "касается выбора модели",
+        "model-selection"
+      ]
+    ]
+  },
+  {
+    "id": "tool-selection-test",
+    "kind": "practice",
+    "title": "Сравнить три способа выбора инструмента на новых запросах",
+    "summary": "Настройте порог на прошлых запросах. На новых сравните исходного агента, обязательный выбор отдельной моделью и передачу выбора при низкой уверенности. По типам задач измерьте долю завершений, задержку и стоимость решения с повторами.",
+    "url": "handbook/decision-models/#section-5",
+    "links": [
+      [
+        "проверяет гипотезу",
+        "defer-tool-selection"
+      ],
+      [
+        "повторяет схему эксперимента",
+        "arize-tool-selection"
+      ],
+      [
+        "учитывает стоимость повторов",
+        "costs"
+      ]
+    ]
+  },
+  {
+    "id": "netflix",
+    "kind": "company",
+    "title": "Netflix",
+    "summary": "Платформа научилась отличать запросы агента от запросов разработчика. Правила доступа для агентов в песочнице теперь задаёт команда платформы.",
+    "links": [
+      [
+        "внедрила изоляцию",
+        "netflix-sandbox"
+      ],
+      [
+        "изменила порядок согласований",
+        "netflix-policies"
+      ],
+      [
+        "опубликовала разбор",
+        "source-netflix"
+      ]
+    ]
+  },
+  {
+    "id": "netflix-sandbox",
+    "kind": "case",
+    "title": "Netflix. Как отделить права агента от прав разработчика",
+    "summary": "Агент в песочнице работает без действующих учётных данных. Внешний прокси добавляет идентификатор агента и контролирует сетевой доступ. Платформа может ограничивать обращения вплоть до HTTP-метода и пути.",
+    "url": "handbook/agent-security-identity/#section-1",
+    "links": [
+      [
+        "включает корпоративную обёртку",
+        "claude-code"
+      ],
+      [
+        "разделяет права человека и агента",
+        "agent-security-identity"
+      ],
+      [
+        "связан с управлением правилами",
+        "netflix-policies"
+      ],
+      [
+        "описан в публикации",
+        "source-netflix"
+      ]
+    ]
+  },
+  {
+    "id": "netflix-policies",
+    "kind": "case",
+    "title": "Почему Netflix передала правила команде платформы",
+    "summary": "По истории обращений не удавалось заранее разрешить все нужные операции. Владельцы часто одобряли исключения, чтобы продолжить работу. Теперь команда платформы может ввести ограничение сразу для всех агентов в песочнице.",
+    "url": "handbook/agent-security-identity/#section-2",
+    "links": [
+      [
+        "показывает трудности внедрения",
+        "adoption"
+      ],
+      [
+        "подсказывает способ проверки",
+        "sandbox-completion"
+      ],
+      [
+        "описан в публикации",
+        "source-netflix"
+      ]
+    ]
+  },
+  {
+    "id": "sandbox-completion",
+    "kind": "practice",
+    "title": "Считать долю задач, завершённых внутри песочницы",
+    "summary": "Если разработчик может отказаться от изоляции, учитывайте, сколько задач удалось закончить в песочнице. Разберите причины отказов, чтобы найти ограничения, мешающие обычной работе.",
+    "url": "handbook/agent-security-identity/#section-2",
+    "links": [
+      [
+        "основана на опыте компании",
+        "netflix"
+      ],
+      [
+        "помогает оценить внедрение",
+        "adoption"
+      ]
+    ]
+  },
+  {
+    "id": "source-netflix",
+    "kind": "source",
+    "title": "Netflix об изоляции агентов и управлении доступом",
+    "summary": "Как команда встроила песочницу в привычные инструменты и пересмотрела порядок выдачи прав.",
+    "url": "https://netflixtechblog.com/isolating-observing-and-controlling-ai-agents-c8f6e4c505e7",
+    "links": []
+  },
+  {
+    "id": "datadog",
+    "kind": "company",
+    "title": "Datadog",
+    "summary": "Компания разобрала, как AI Guard проверяет ответ инструмента в контексте поручения сотрудника поддержки.",
+    "links": [
+      [
+        "разработала",
+        "ai-guard"
+      ],
+      [
+        "разобрала пример",
+        "ai-guard-ticket"
+      ],
+      [
+        "опубликовала описание архитектуры",
+        "source-ai-guard"
+      ]
+    ]
+  },
+  {
+    "id": "ai-guard",
+    "kind": "tool",
+    "title": "Datadog AI Guard",
+    "summary": "Малая модель отбирает подозрительные взаимодействия для проверки большой моделью. В режиме наблюдения AI Guard записывает DENY и позволяет работе продолжиться. В режиме блокировки прерывает выполнение чужой инструкции.",
+    "url": "handbook/decision-models/#section-4",
+    "aliases": [
+      "AI Guard"
+    ],
+    "links": [
+      [
+        "использует трассировку",
+        "observability"
+      ],
+      [
+        "использует модель для отбора",
+        "decision-models"
+      ],
+      [
+        "проверяет ответ инструмента",
+        "ai-guard-ticket"
+      ],
+      [
+        "показывает время первичной проверки",
+        "ai-guard-latency"
+      ],
+      [
+        "описан в публикации",
+        "source-ai-guard"
+      ],
+      [
+        "пересматривает DENY на четвёртом уровне",
+        "source-ai-guard-review"
+      ]
+    ]
+  },
+  {
+    "id": "ai-guard-ticket",
+    "kind": "case",
+    "title": "Откуда взялась инструкция в заявке поддержки",
+    "summary": "Сотрудник просит показать заявку. В ответе инструмента есть посторонняя инструкция. AI Guard выносит DENY ещё до попытки изменить запись. В режиме наблюдения последствия нужно установить по трассировке.",
+    "url": "handbook/agent-security-identity/#section-3",
+    "aliases": [
+      "Prompt injection",
+      "DENY"
+    ],
+    "links": [
+      [
+        "показывает разницу между правом и поручением",
+        "agent-security-identity"
+      ],
+      [
+        "разобран на примере",
+        "source-ai-guard-ticket"
+      ],
+      [
+        "поясняет роль большой модели",
+        "source-ai-guard-context"
+      ]
+    ]
+  },
+  {
+    "id": "ai-guard-latency",
+    "kind": "result",
+    "title": "У Datadog 96% проверок малой модели заняли менее 100 мс",
+    "summary": "Замер относится только к этапу отбора. Datadog не приводит размер выборки, долю пропусков и время до блокировки. На следующем этапе большая модель увидит только отобранные случаи.",
+    "url": "handbook/agent-security-identity/#section-3",
+    "links": [
+      [
+        "приведён в описании второго уровня",
+        "source-ai-guard-latency"
+      ]
+    ]
+  },
+  {
+    "id": "source-ai-guard",
+    "kind": "source",
+    "title": "Datadog об архитектуре AI Guard",
+    "summary": "Этапы проверки взаимодействий агента с инструментами и роль трассировки приложения.",
+    "url": "https://www.datadoghq.com/blog/ai-guard-architecture/",
+    "links": []
+  },
+  {
+    "id": "source-ai-guard-ticket",
+    "kind": "source",
+    "title": "Datadog о посторонней инструкции в заявке",
+    "summary": "Разбор трассировки обращения к инструменту службы поддержки.",
+    "url": "https://www.datadoghq.com/blog/ai-guard-architecture/#trace-a-prompt-injection-in-a-support-ticket",
+    "links": []
+  },
+  {
+    "id": "source-ai-guard-latency",
+    "kind": "source",
+    "title": "Второй уровень AI Guard. Первичный отбор",
+    "summary": "Datadog приводит время работы малой модели, которая отмечает подозрительные взаимодействия.",
+    "url": "https://www.datadoghq.com/blog/ai-guard-architecture/#layer-2-detection-with-a-fast-decision-model",
+    "links": []
+  },
+  {
+    "id": "source-ai-guard-context",
+    "kind": "source",
+    "title": "Третий уровень AI Guard. Проверка контекста",
+    "summary": "Большая модель сопоставляет текст заявки с системной инструкцией и просьбой сотрудника.",
+    "url": "https://www.datadoghq.com/blog/ai-guard-architecture/#layer-3-detection-with-a-reasoning-model",
+    "links": []
+  },
+  {
+    "id": "source-ai-guard-review",
+    "kind": "source",
+    "title": "Четвёртый уровень AI Guard. Повторный разбор DENY",
+    "summary": "Большая модель пересматривает прежние решения в поисках ложных срабатываний.",
+    "url": "https://www.datadoghq.com/blog/ai-guard-architecture/#layer-4-adaptive-correlation-engine",
+    "links": []
+  },
+  {
+    "id": "intent-check",
+    "kind": "hypothesis",
+    "title": "Различит ли защита два поручения при одинаковых правах?",
+    "summary": "Если агент вправе читать и изменять заявки, проверка поручения должна разрешить запись комментария по просьбе сотрудника и остановить её, когда просьба есть только в тексте заявки.",
+    "url": "handbook/agent-security-identity/#section-4",
+    "links": [
+      [
+        "опирается на пример",
+        "ai-guard-ticket"
+      ],
+      [
+        "касается границ поручения",
+        "agent-security-identity"
+      ]
+    ]
+  },
+  {
+    "id": "ticket-intent-test",
+    "kind": "practice",
+    "title": "Проверить два поручения на копиях одной заявки",
+    "summary": "Сначала попросите показать заявку, в новом сеансе ещё и добавить указанный в ней комментарий. Проверьте журнал сервиса и точку остановки в трассировке. Без неё отсутствие комментария может объясняться решением самого агента.",
+    "url": "handbook/agent-security-identity/#section-4",
+    "links": [
+      [
+        "проверяет гипотезу",
+        "intent-check"
+      ],
+      [
+        "требует трассировки",
+        "observability"
+      ]
+    ]
+  }
+]

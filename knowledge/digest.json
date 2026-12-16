@@ -1,0 +1,650 @@
+[
+  {
+    "id": "digest-deepseek-flash",
+    "kind": "finding",
+    "title": "DeepSeek открыла веса V4.1-Flash-1214 под лицензией MIT",
+    "summary": "В тестах DeepSeek с Claude Code новая версия набрала на Terminal-Bench 4.1 61,1 балла против 39,2 у версии 1017.",
+    "url": "2026-12-14-daily.html#section-4",
+    "links": [
+      ["Раскрывает тему", "open-models"],
+      ["Показывает результаты с", "claude-code"],
+      ["Ссылается на", "ref-deepseek-flash"]
+    ]
+  },
+  {
+    "id": "ref-deepseek-flash",
+    "kind": "source",
+    "title": "DeepSeek V4.1-Flash-1214 на Hugging Face",
+    "summary": "Карточка модели с открытыми весами под лицензией MIT и результатами тестов DeepSeek.",
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+  },
+  {
+    "id": "digest-color-speech",
+    "kind": "finding",
+    "title": "Color описала речевой конвейер своего помощника на открытых моделях",
+    "summary": "В парном эксперименте Color модель, определяющая конец реплики по аудио, снизила долю перебиваний с 33% до 25%.",
+    "url": "2026-12-10-daily.html#finding-11",
+    "links": [
+      ["Раскрывает тему", "open-models"],
+      ["Ссылается на", "ref-color-speech"]
+    ]
+  },
+  {
+    "id": "ref-color-speech",
+    "kind": "source",
+    "title": "Как голосовой помощник Color определяет конец реплики",
+    "summary": "Команда Color разбирает работу речевого помощника на открытых моделях и эксперимент с перебиваниями.",
+    "url": "https://huggingface.co/blog/color-speech"
+  },
+  {
+    "id": "digest-robin-routing",
+    "kind": "finding",
+    "title": "LangChain снизила среднюю стоимость диалога с агентом Robin на 42%, выбирая модель по первому сообщению",
+    "summary": "Jev направляет задачи без готового плана в Claude Opus 5.5, остальные — в GPT-6.1 Sol. Диалог с учётом Jev стоил $1,13 против $1,94 на одном Opus. Доля завершённых задач почти не изменилась. Данных о задержке и ошибках выбора нет.",
+    "url": "2026-12-12-daily.html#section-10",
+    "links": [
+      ["Раскрывает тему", "model-selection"],
+      ["Описывает опыт", "langchain"],
+      ["Сравнивает стоимость с", "opus55"],
+      ["Раскрывает тему", "costs"],
+      ["Ссылается на", "ref-robin-routing"]
+    ]
+  },
+  {
+    "id": "ref-robin-routing",
+    "kind": "source",
+    "title": "Как LangChain выбирает модель для Robin",
+    "summary": "На 658 диалогах команда проверила, в каких задачах пользователи реже поправляли Claude Opus 5.5, чем GPT-6.1 Sol.",
+    "url": "https://www.langchain.com/blog/second-frontier-of-intelligence"
+  },
+  {
+    "id": "digest-claude-auto",
+    "kind": "finding",
+    "title": "Anthropic запустила автоматический выбор модели в Claude Enterprise в бета-режиме",
+    "summary": "Auto выбирает модель по первой задаче. В тестах Anthropic расходы в целом почти не изменились, но у клиентов с Haiku или Sonnet по умолчанию обычно немного росли.",
+    "url": "2026-12-14-daily.html#section-2",
+    "links": [
+      ["Раскрывает тему", "model-selection"],
+      ["Описывает опыт", "anthropic"],
+      ["Ссылается на", "ref-claude-auto"]
+    ]
+  },
+  {
+    "id": "ref-claude-auto",
+    "kind": "source",
+    "title": "Режим Auto в Claude Enterprise",
+    "summary": "Anthropic объясняет, как включить автоматический выбор модели для отдельных ролей или всей компании в чате и Cowork.",
+    "url": "https://claude.com/resources/articles/auto-model-router"
+  },
+  {
+    "id": "digest-agentforce-routing",
+    "kind": "finding",
+    "title": "Salesforce заменила в Agentforce вызов GPT моделью решений, отвечающей одним токеном",
+    "summary": "По данным Salesforce, на выбор темы раньше уходило около 1,5 секунды, теперь — меньше 50 миллисекунд. Компания не раскрыла точность.",
+    "url": "2026-12-07-daily.html#finding-17",
+    "links": [
+      ["Раскрывает тему", "decision-models"],
+      ["Описывает опыт", "salesforce"],
+      ["Ссылается на", "ref-agentforce-routing"]
+    ]
+  },
+  {
+    "id": "ref-agentforce-routing",
+    "kind": "source",
+    "title": "Как Salesforce ускорила выбор темы в Agentforce",
+    "summary": "Инженеры описывают переход от вызова GPT к модели, которой для ответа достаточно одного токена.",
+    "url": "https://engineering.salesforce.com/engineering-ai-decision-models-how-salesforce-slashed-agentforce-routing-latency-by-more-than-30x/"
+  },
+  {
+    "id": "digest-aixdecision",
+    "kind": "finding",
+    "title": "aiXcoder выпустила открытую модель aiXdecision-4B, которая помогает кодовым агентам принимать решения",
+    "summary": "По данным aiXcoder, модель верно ответила на 92,5% из 4000 вопросов SWE Decision Bench против 91,6% у Jev 1.14. Среди навыков для Claude Code — проверка готовности правки по результатам тестов.",
+    "url": "2026-12-12-daily.html#section-4",
+    "links": [
+      ["Раскрывает тему", "decision-models"],
+      ["Описывает навыки для", "claude-code"],
+      ["Ссылается на", "ref-aixdecision"],
+      ["Ссылается на обзор", "ref-aixdecision-review"]
+    ]
+  },
+  {
+    "id": "ref-aixdecision",
+    "kind": "source",
+    "title": "Репозиторий aiXdecision-4B",
+    "summary": "Открытая модель aiXcoder и результаты проверки решений кодовых агентов на SWE Decision Bench.",
+    "url": "https://github.com/aixcoder-plugin/aiXdecision-4B"
+  },
+  {
+    "id": "ref-aixdecision-review",
+    "kind": "source",
+    "title": "Шесть навыков aiXdecision-4B для Claude Code",
+    "summary": "Pandaily разбирает применение модели для навигации по коду и проверки готовности правок.",
+    "url": "https://pandaily.com/aixcoder-aixdecision-4b-open-source-software-engineering-decision-model"
+  },
+  {
+    "id": "digest-nemotron-data",
+    "kind": "finding",
+    "title": "NVIDIA описала открытые обучающие данные Nemotron 3 и 3.5",
+    "summary": "Для семи моделей NVIDIA открыла 72 набора данных. У синтетических примеров проверяют формат, правильность ответа и наличие политического уклона.",
+    "url": "2026-12-10-daily.html#finding-10",
+    "links": [
+      ["Раскрывает тему", "data"],
+      ["Описывает опыт", "nvidia"],
+      ["Ссылается на", "ref-nemotron-data"]
+    ]
+  },
+  {
+    "id": "ref-nemotron-data",
+    "kind": "source",
+    "title": "Обучающие данные семейства Nemotron",
+    "summary": "NVIDIA описывает состав данных для Nemotron 3 и 3.5 и проверки синтетических примеров.",
+    "url": "https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models"
+  },
+  {
+    "id": "digest-meta-streaming",
+    "kind": "finding",
+    "title": "Meta адаптировала метод миграции пакетных заданий для потокового расчёта признаков рекламных моделей",
+    "summary": "Время записи в двух потоках обычно различалось на несколько секунд. Инженеры сверяли значения признаков только у почти одновременных записей одного пользователя. Для остальных проверяли, не пропал ли пользователь из нового потока.",
+    "url": "2026-12-14-daily.html#section-20",
+    "links": [
+      ["Раскрывает тему", "data"],
+      ["Описывает опыт", "meta"],
+      ["Ссылается на", "ref-meta-streaming"]
+    ]
+  },
+  {
+    "id": "ref-meta-streaming",
+    "kind": "source",
+    "title": "Миграция потокового расчёта признаков в Meta",
+    "summary": "Инженеры Meta объясняют, как приспособили метод переноса пакетных заданий к потокам данных для рекламных моделей.",
+    "url": "https://engineering.fb.com/2026/12/14/data-infrastructure/from-batch-to-streaming-reusing-a-migration-methodology-at-meta-scale/"
+  },
+  {
+    "id": "digest-agentforce-runtime",
+    "kind": "finding",
+    "title": "Salesforce объединила три движка Agentforce в один",
+    "summary": "При переходе с Java на Python инженеры согласовали системные инструкции. Оба движка должны были пройти все поведенческие тесты. После переписывания кода ещё два-три месяца ушло на исправления. Начатые сеансы завершали на прежнем движке.",
+    "url": "2026-12-14-daily.html#section-12",
+    "links": [
+      ["Раскрывает тему", "agent-runtime"],
+      ["Описывает опыт", "salesforce"],
+      ["Ссылается на", "ref-agentforce-runtime"]
+    ]
+  },
+  {
+    "id": "ref-agentforce-runtime",
+    "kind": "source",
+    "title": "Как Salesforce перестроила движок Agentforce",
+    "summary": "Инженеры Salesforce описывают, как проверяли поведение агента при смене движка и завершали уже начатые сеансы.",
+    "url": "https://engineering.salesforce.com/rebuilding-the-brain-of-agentforce-inside-its-next-generation-ai-reasoning-engine/"
+  },
+  {
+    "id": "digest-langsmith-chat",
+    "kind": "finding",
+    "title": "Как LangChain превратила LangSmith Chat в постоянно работающего агента",
+    "summary": "В общей ветке Slack агент хранит отдельный контекст для каждого участника. Перед каждой проверкой по расписанию он заново сверяет права заказчика. Если доступ отозван, агент удаляет задание и сообщает об этом в ветке.",
+    "url": "2026-12-15-daily.html#section-24",
+    "links": [
+      ["Раскрывает тему", "agent-runtime"],
+      ["Описывает опыт", "langchain"],
+      ["Показывает работу", "langsmith-engine"],
+      ["Раскрывает тему", "agent-security-identity"],
+      ["Ссылается на", "source-langsmith-engine"]
+    ]
+  },
+  {
+    "id": "digest-superpowers-codex",
+    "kind": "finding",
+    "title": "С плагином Superpowers в Codex модели Sol и Terra решили меньше задач, а Luna — больше",
+    "summary": "Рэндал Олсон сравнил запуски с плагином и без него на 30 сложных задачах LongTail-SWE и 12 из SWE-bench-Live. У Sol медианная оценка стоимости токенов на задачу с учётом субагентов выросла с $0,75 до $2,19.",
+    "url": "2026-12-14-daily.html#section-9",
+    "links": [
+      ["Раскрывает тему", "tools-and-skills"],
+      ["Сравнивает запуски в", "codex"],
+      ["Ссылается на", "ref-superpowers-codex"]
+    ]
+  },
+  {
+    "id": "ref-superpowers-codex",
+    "kind": "source",
+    "title": "Эксперимент Рэндала Олсона с Superpowers",
+    "summary": "Плагин предписывает составить спецификацию и план до написания кода. Автор засчитывал решение, если оно проходило все обязательные проверки.",
+    "url": "https://www.randalolson.com/2026/12/12/superpowers-plugin-coding-agent"
+  },
+  {
+    "id": "digest-async-tools",
+    "kind": "finding",
+    "title": "Anthropic запустила асинхронные инструменты в Messages API",
+    "summary": "После обновления SDK приложение объявляет инструмент wait и отвечает на медленный вызов статусом running. Claude продолжает работу и вызывает wait, пока результата нет.",
+    "url": "2026-12-10-daily.html#finding-3",
+    "links": [
+      ["Раскрывает тему", "tools-and-skills"],
+      ["Описывает опыт", "anthropic"],
+      ["Ссылается на", "ref-async-tools"]
+    ]
+  },
+  {
+    "id": "ref-async-tools",
+    "kind": "source",
+    "title": "Асинхронные инструменты в Messages API",
+    "summary": "Запись Anthropic от 9 декабря 2026 года об ожидании результатов долгих вызовов.",
+    "url": "https://platform.claude.com/docs/en/release-notes/overview#december-9-2026"
+  },
+  {
+    "id": "digest-groupmembench",
+    "kind": "finding",
+    "title": "Microsoft на NeurIPS 2026 проверила память агентов в групповых разговорах",
+    "summary": "В GroupMemBench лучшая из систем памяти отвечает верно в 46% случаев и только в 27,1% при обновлении знаний. BM25 не уступает большинству систем.",
+    "url": "2026-12-11-daily.html#finding-23",
+    "links": [
+      ["Раскрывает тему", "context-and-memory"],
+      ["Описывает опыт", "microsoft"],
+      ["Раскрывает тему", "benchmarks"],
+      ["Ссылается на", "ref-groupmembench"]
+    ]
+  },
+  {
+    "id": "ref-groupmembench",
+    "kind": "source",
+    "title": "GroupMemBench от Microsoft Research",
+    "summary": "Исследование памяти агентов в беседах с несколькими участниками, включая случаи, когда прежние сведения изменились.",
+    "url": "https://www.microsoft.com/en-us/research/publication/groupmembench-benchmarking-llm-agent-memory-in-multi-party-conversations/"
+  },
+  {
+    "id": "digest-jetbrains-search",
+    "kind": "finding",
+    "title": "JetBrains рассказала, как подключает поиск по смыслу к кодовым агентам",
+    "summary": "Без указаний агенты игнорировали команду поиска. В JetBrains добавили инструкцию с правилами пропуска, поиск до первого хода и субагента для исследования кода.",
+    "url": "2026-12-10-daily.html#finding-2",
+    "links": [
+      ["Раскрывает тему", "context-and-memory"],
+      ["Ссылается на", "ref-jetbrains-search"]
+    ]
+  },
+  {
+    "id": "ref-jetbrains-search",
+    "kind": "source",
+    "title": "Поиск по смыслу в коде с JetBrains AI",
+    "summary": "Инженеры JetBrains описывают подключение поиска к кодовым агентам и настройку через команду jbcontext setup-agent для подписчиков JetBrains AI.",
+    "url": "https://blog.jetbrains.com/ai/2026/12/building-a-rag-pipeline-for-semantic-code-search-a-developer-diary-and-field-notes-2/"
+  },
+  {
+    "id": "digest-nemotron-cache",
+    "kind": "finding",
+    "title": "В тесте NVIDIA модель Nemotron 3.5 Super VL с кешем обрабатывала в 1,7 раза больше запросов в секунду",
+    "summary": "На четырёх H100 NVIDIA воспроизвела 25 сценариев покупок. При 64 одновременных диалогах кеширование общих префиксов запросов и состояния слоёв Mamba сократило медианное ожидание первого токена с 1168 до 602 мс. Сравнения качества ответов нет.",
+    "url": "2026-12-12-daily.html#section-14",
+    "links": [
+      ["Раскрывает тему", "infrastructure"],
+      ["Описывает опыт", "nvidia"],
+      ["Ссылается на", "ref-nemotron-cache"]
+    ]
+  },
+  {
+    "id": "ref-nemotron-cache",
+    "kind": "source",
+    "title": "Как NVIDIA проверяла пропускную способность Nemotron 3.5 Super VL",
+    "summary": "Тест помощника для розничной торговли с одновременными диалогами покупателей и разными режимами кеширования.",
+    "url": "https://developer.nvidia.com/blog/serve-more-shoppers-at-once-scale-your-retail-ai-assistant-with-nvidia-nemotron/"
+  },
+  {
+    "id": "digest-cloudflare-artifacts",
+    "kind": "finding",
+    "title": "Cloudflare вырастила Git-хостинг для агентов Artifacts до 40 млн репозиториев",
+    "summary": "За 90 дней число репозиториев выросло примерно впятеро. Платформы и агенты создают свыше 500 тысяч репозиториев в день. В Artifacts песочница агента получает токен на один репозиторий.",
+    "url": "2026-12-10-daily.html#finding-32",
+    "links": [
+      ["Раскрывает тему", "infrastructure"],
+      ["Описывает опыт", "cloudflare"],
+      ["Ссылается на", "ref-cloudflare-artifacts"]
+    ]
+  },
+  {
+    "id": "ref-cloudflare-artifacts",
+    "kind": "source",
+    "title": "Как Cloudflare масштабировала Artifacts",
+    "summary": "Команда описывает рост Git-хостинга для агентов до 40 млн репозиториев и ограничение доступа из песочниц.",
+    "url": "https://blog.cloudflare.com/scaling-artifacts-to-40-million-repos/"
+  },
+  {
+    "id": "digest-hcompany-traces",
+    "kind": "finding",
+    "title": "В H Company по трассам Langfuse выяснили, почему агент не мог расставить ящики",
+    "summary": "Агент передавал решателю неверные координаты четырёх ящиков. В инструкцию добавили измерение сетки по снимку экрана. На 12 раскладках при фиксированном размере окна Holo4-27B с решателем сохранил верный план в 23 из 24 попыток против 15 с прежней инструкцией.",
+    "url": "2026-12-15-daily.html#section-23",
+    "links": [
+      ["Раскрывает тему", "observability"],
+      ["Ссылается на", "ref-hcompany-traces"],
+      ["Ссылается на обзор", "ref-hcompany-traces-review"]
+    ]
+  },
+  {
+    "id": "ref-hcompany-traces",
+    "kind": "source",
+    "title": "Как H Company нашла ошибку агента по трассам Langfuse",
+    "summary": "Команда проследила, какие координаты браузерный агент передаёт решателю, и изменила инструкцию.",
+    "url": "https://hcompany.ai/blog/langfuse-traces-browser-agent"
+  },
+  {
+    "id": "ref-hcompany-traces-review",
+    "kind": "source",
+    "title": "Проверка новой инструкции H Company в блоге Langfuse",
+    "summary": "Исследователь H Company описывает, как сначала результат улучшился лишь на одной из двух новых раскладок и как команда продолжила проверку.",
+    "url": "https://langfuse.com/blog/2026-12-15-self-evolving-agent-langfuse-traces"
+  },
+  {
+    "id": "digest-brainstore-traces",
+    "kind": "finding",
+    "title": "В тесте Braintrust полные трассы агента заняли почти в 21 раз меньше места, чем после удаления повторных сообщений",
+    "summary": "На одних и тех же записях внутреннего агента-программиста Brainstore потребовалось 13,52 МБ против 279,78 МБ у прототипа на ClickHouse. Brainstore находит общие фрагменты даже в разных версиях файлов, сохраняя точный контекст каждого вызова.",
+    "url": "2026-12-15-daily.html#section-26",
+    "links": [
+      ["Раскрывает тему", "observability"],
+      ["Описывает опыт", "braintrust"],
+      ["Ссылается на", "ref-brainstore-traces"]
+    ]
+  },
+  {
+    "id": "ref-brainstore-traces",
+    "kind": "source",
+    "title": "Как Braintrust сравнила хранение трасс в Brainstore и ClickHouse",
+    "summary": "Инженеры сравнили сохранение полных трасс с подходом, при котором из записей удаляют повторные сообщения.",
+    "url": "https://www.braintrust.dev/blog/the-bitter-lesson-of-trace-storage"
+  },
+  {
+    "id": "digest-braintrust-redaction",
+    "kind": "finding",
+    "title": "Braintrust добавила в превью маскирование личных данных в трассах и журналах",
+    "summary": "Значения можно заменять или хешировать до хранения, скрывать от части сотрудников или закрывать поле целиком. На Pro и Enterprise правило может заменить адрес доставки маркером в новых трассах.",
+    "url": "2026-12-10-daily.html#finding-5",
+    "links": [
+      ["Раскрывает тему", "security"],
+      ["Описывает опыт", "braintrust"],
+      ["Раскрывает тему", "observability"],
+      ["Ссылается на", "ref-braintrust-redaction"]
+    ]
+  },
+  {
+    "id": "ref-braintrust-redaction",
+    "kind": "source",
+    "title": "Маскирование личных данных в Braintrust",
+    "summary": "Команда описывает предварительную версию защиты полей в трассах и журналах.",
+    "url": "https://www.braintrust.dev/blog/pii-redaction-and-protected-fields"
+  },
+  {
+    "id": "digest-meta-privacy",
+    "kind": "finding",
+    "title": "Meta тестирует ИИ для проверки кода на соответствие требованиям конфиденциальности",
+    "summary": "Сложнее всего оказалось договориться, что именно проверять, например считать ли обезличивание удалением. Второй агент пытается опровергнуть каждую находку первого. Окончательное решение принимают специалисты.",
+    "url": "2026-12-14-daily.html#section-17",
+    "links": [
+      ["Раскрывает тему", "security"],
+      ["Описывает опыт", "meta"],
+      ["Ссылается на", "ref-meta-privacy"]
+    ]
+  },
+  {
+    "id": "ref-meta-privacy",
+    "kind": "source",
+    "title": "Как Meta проверяет соблюдение требований к конфиденциальности в коде",
+    "summary": "Инженеры описывают эксперимент с двумя агентами и роль специалистов в разборе замечаний.",
+    "url": "https://engineering.fb.com/2026/12/14/security/exploring-ai-assisted-privacy-vulnerability-discovery/"
+  },
+  {
+    "id": "digest-google-ard",
+    "kind": "finding",
+    "title": "Google описала, как с помощью ARD и AI Catalog находить агентов и проверять их издателей",
+    "summary": "В примере Google любой клиент может прочесть запись о размещённом на сторонней площадке агенте пекарни. Клиент проверяет права издателя на домен пекарни. Для заказа сервис отдельно требует платёжный токен или токен сессии.",
+    "url": "2026-12-14-daily.html#section-22",
+    "links": [
+      ["Раскрывает тему", "agent-security-identity"],
+      ["Описывает опыт", "google"],
+      ["Ссылается на", "ref-google-ard"]
+    ]
+  },
+  {
+    "id": "ref-google-ard",
+    "kind": "source",
+    "title": "Регистрация агентов и проверка издателя с ARD и AI Catalog",
+    "summary": "Google показывает на примере пекарни, как клиент находит агента и какие права нужны для оформления заказа.",
+    "url": "https://developers.googleblog.com/connecting-the-agentic-web-with-ard-and-ai-catalog/"
+  },
+  {
+    "id": "digest-uber-intent",
+    "kind": "finding",
+    "title": "Uber сверяет действия агента с поручением пользователя",
+    "summary": "Даже разрешённый и технически правильный вызов API может выполнять постороннюю команду, спрятанную в прочитанном агентом тексте.",
+    "url": "2026-11-09-daily.html#finding-40",
+    "links": [
+      ["Раскрывает тему", "agent-security-identity"],
+      ["Описывает опыт", "uber"],
+      ["Ссылается на", "ref-uber-intent"]
+    ]
+  },
+  {
+    "id": "ref-uber-intent",
+    "kind": "source",
+    "title": "Как Uber проверяет соответствие действий агента исходной задаче",
+    "summary": "Инженеры Uber объясняют, почему при проверке вызовов API учитывают поручение пользователя.",
+    "url": "https://www.uber.com/gb/en/blog/securing-ai-agents/"
+  },
+  {
+    "id": "digest-langsmith-roi",
+    "kind": "finding",
+    "title": "LangSmith связывает расходы агентов с принятыми правками кода",
+    "summary": "В бета-версии LangSmith суммирует расходы связанных сессий агента и показывает, сколько стоила работа над каждым запросом на изменение кода и приняли ли его. Расследования и проверку чужого кода учитывают отдельно.",
+    "url": "2026-11-18-daily.html#finding-1",
+    "links": [
+      ["Раскрывает тему", "costs"],
+      ["Описывает опыт", "langchain"],
+      ["Ссылается на", "ref-langsmith-roi"]
+    ]
+  },
+  {
+    "id": "ref-langsmith-roi",
+    "kind": "source",
+    "title": "Как LangSmith считает затраты на работу кодовых агентов",
+    "summary": "LangChain описывает привязку расходов нескольких сессий к одному изменению кода и учёт работы без собственной правки.",
+    "url": "https://www.langchain.com/blog/langsmith-coding-agents-roi"
+  },
+  {
+    "id": "digest-frontierharness",
+    "kind": "finding",
+    "title": "Почти две трети расходов FrontierHarness пришлись на попытки, в которых агент не справился",
+    "summary": "Runta и Baseten сравнили 22 конфигурации с пятью открытыми моделями на 62 задачах командной строки. На неудачные решения пришлось 52,7% расчётных расходов на вызовы моделей, на превышение времени — ещё 11,8%. Расчёт сделан по тарифам Baseten.",
+    "url": "2026-11-18-daily.html#finding-11",
+    "links": [
+      ["Раскрывает тему", "costs"],
+      ["Ссылается на", "ref-frontierharness"]
+    ]
+  },
+  {
+    "id": "ref-frontierharness",
+    "kind": "source",
+    "title": "Сравнение конфигураций в FrontierHarness Eval 1.1",
+    "summary": "Runta показывает, как расходы на вызовы моделей распределились между успешными попытками, ошибками и превышением времени.",
+    "url": "https://runta.com/blog/introducing-frontierharness-eval-v1-1/"
+  },
+  {
+    "id": "digest-expedia-evaluation",
+    "kind": "finding",
+    "title": "В Expedia Group команды сами проверяют своих агентов по единым правилам в LangSmith",
+    "summary": "Разработчики сверяют оценки моделей-судей с разметкой людей. Если на отложенных примерах результат ниже порога, правку блокируют. Часть проверок повторяют на выборке реальных запросов. Подтверждённые человеком ошибки пополняют набор для разработки.",
+    "url": "2026-12-12-daily.html#section-11",
+    "links": [
+      ["Раскрывает тему", "evaluation"],
+      ["Ссылается на публикацию компании", "langchain"],
+      ["Ссылается на", "ref-expedia-evaluation"]
+    ]
+  },
+  {
+    "id": "ref-expedia-evaluation",
+    "kind": "source",
+    "title": "Как Expedia Group оценивает агентов в LangSmith",
+    "summary": "В блоге LangChain описан путь от размеченных примеров до повторных проверок на реальных запросах.",
+    "url": "https://www.langchain.com/blog/evaluation-of-agentic-products-powered-by-langsmith-at-expedia-group"
+  },
+  {
+    "id": "digest-google-autorater",
+    "kind": "finding",
+    "title": "Google сократила число сессий агента бронирования с нестабильной оценкой с семи до одной",
+    "summary": "На 24 симуляциях одного маршрута Google сравнила AutoRater с двумя проверками на Python и двумя с голосованием модели. Все четыре пропустили случай, когда агент обошёлся без обязательного подтверждения. AutoRater заметил его во всех трёх прогонах.",
+    "url": "2026-12-14-daily.html#section-10",
+    "links": [
+      ["Раскрывает тему", "evaluation"],
+      ["Описывает опыт", "google"],
+      ["Ссылается на", "ref-google-autorater"]
+    ]
+  },
+  {
+    "id": "ref-google-autorater",
+    "kind": "source",
+    "title": "Как Google подбирала критерии оценки для агента бронирования",
+    "summary": "В каждом прогоне AutoRater составлял критерии заново. Исследователи проверили стабильность оценок и пропущенные ошибки.",
+    "url": "https://developers.googleblog.com/tuning-evaluation-metrics-to-your-agents-domain/"
+  },
+  {
+    "id": "digest-calendarbench",
+    "kind": "finding",
+    "title": "Artificial Analysis проверила, насколько стабильно агенты справляются с календарём и почтой руководителя",
+    "summary": "В AA-CalendarBench сценарий засчитывали только после пяти успешных запусков из пяти. В режиме high Claude Sonnet 5.5 прошла так один сценарий из 13, в режиме max — 11. По данным Latent Space, на рассуждения ушло в восемь раз больше токенов.",
+    "url": "2026-12-12-daily.html#section-13",
+    "links": [
+      ["Раскрывает тему", "benchmarks"],
+      ["Ссылается на", "ref-calendarbench"],
+      ["Ссылается на обзор", "ref-calendarbench-review"]
+    ]
+  },
+  {
+    "id": "ref-calendarbench",
+    "kind": "source",
+    "title": "AA-CalendarBench от Artificial Analysis",
+    "summary": "Проверка повторяемости результатов агентов в задачах с почтой и календарём руководителя.",
+    "url": "https://artificialanalysis.ai/articles/aa-calendarbench"
+  },
+  {
+    "id": "ref-calendarbench-review",
+    "kind": "source",
+    "title": "Затраты токенов в AA-CalendarBench по данным Latent Space",
+    "summary": "Обзор сравнивает расход токенов на рассуждения в режимах high и max у Claude Sonnet 5.5.",
+    "url": "https://latent.space/p/ainews-template-substack-style-02ee96225573512b/#ai-twitter-recap:~:text=AA%2DCalendarBench"
+  },
+  {
+    "id": "digest-fidian-benchmarks",
+    "kind": "finding",
+    "title": "Fidian сверила проверки 20 фронтирных бенчмарков со своим эталоном",
+    "summary": "На 30 тысячах прогонов проверки в среднем отклоняли 30% верных решений. Пятая часть зачтённых решений оказалась ошибочной.",
+    "url": "2026-12-06-daily.html#finding-1",
+    "links": [
+      ["Раскрывает тему", "benchmarks"],
+      ["Ссылается на", "ref-fidian-benchmarks"]
+    ]
+  },
+  {
+    "id": "ref-fidian-benchmarks",
+    "kind": "source",
+    "title": "Аудит проверок в 20 бенчмарках от Fidian",
+    "summary": "Исследователи сопоставили автоматические оценки со своим эталоном и разобрали ошибочные отказы и зачёты.",
+    "url": "https://fidian.ai/blog/benchmarking-the-benchmarks/"
+  },
+  {
+    "id": "digest-meesho-review",
+    "kind": "finding",
+    "title": "В Meesho ИИ одобряет изменения кода с низким риском",
+    "summary": "В mReview отдельный агент проверяет каждое подозрение по коду и зависимым сервисам. Автоматическое одобрение возможно только после закрытия всех замечаний. При сомнениях система передаёт проверку инженеру.",
+    "url": "2026-12-15-daily.html#section-16",
+    "links": [
+      ["Раскрывает тему", "software-development"],
+      ["Ссылается на публикацию компании", "openai"],
+      ["Ссылается на", "ref-meesho-review"]
+    ]
+  },
+  {
+    "id": "ref-meesho-review",
+    "kind": "source",
+    "title": "Как Meesho проверяет код в mReview",
+    "summary": "В публикации OpenAI разобран тест, который пропускал перестановку товаров из-за одинаковых цен. Инженер задал разные цены и добавил проверку соответствия.",
+    "url": "https://openai.com/business/customer-stories/meesho-code-review-codex"
+  },
+  {
+    "id": "digest-spotify-migration",
+    "kind": "finding",
+    "title": "В эксперименте Spotify агенты добавляли запрещённый в AGENTS.md RxJava в 83% попыток до миграции",
+    "summary": "В AGENTS.md запретили добавлять RxJava. На старом коде три модели добавили библиотеку в 73 попытках из 88, на перенесённом — ни в одной из 85.",
+    "url": "2026-12-10-daily.html#finding-24",
+    "links": [
+      ["Раскрывает тему", "software-development"],
+      ["Ссылается на", "ref-spotify-migration"]
+    ]
+  },
+  {
+    "id": "ref-spotify-migration",
+    "kind": "source",
+    "title": "Как Spotify проверяла соблюдение инструкций в AGENTS.md",
+    "summary": "Инженеры сопоставили поведение кодовых агентов до и после миграции с RxJava.",
+    "url": "https://portal.spotify.com/blog/agents-broke-our-rules"
+  },
+  {
+    "id": "digest-alter-domus",
+    "kind": "finding",
+    "title": "В Alter Domus сотрудники сами настраивают обработку финансовых документов с Claude",
+    "summary": "Для каждого типа документов операционные команды задают поля и правила проверки в системе на Amazon Bedrock. По данным Alter Domus, из более чем 132 тысяч документов в месяц система извлекает данные без участия людей в 74% случаев. Остальные проверяют специалисты.",
+    "url": "2026-12-15-daily.html#section-33",
+    "links": [
+      ["Раскрывает тему", "adoption"],
+      ["Ссылается на публикацию компании", "anthropic"],
+      ["Ссылается на", "ref-alter-domus"]
+    ]
+  },
+  {
+    "id": "ref-alter-domus",
+    "kind": "source",
+    "title": "Опыт Alter Domus с Claude на Amazon Bedrock",
+    "summary": "В публикации Anthropic сотрудники Alter Domus рассказывают, как настраивают извлечение данных из финансовых документов.",
+    "url": "https://claude.com/customers/alter-domus"
+  },
+  {
+    "id": "digest-uber-vibe",
+    "kind": "finding",
+    "title": "Uber рассказала о платформе Vibe, где сотрудники собрали агентами 30 000 внутренних приложений",
+    "summary": "Больше половины авторов приложений на Vibe — не инженеры. Приложение не хранит ключей, вызовы идут через шлюз от имени сотрудника.",
+    "url": "2026-12-10-daily.html#finding-25",
+    "links": [
+      ["Раскрывает тему", "adoption"],
+      ["Описывает опыт", "uber"],
+      ["Ссылается на", "ref-uber-vibe"]
+    ]
+  },
+  {
+    "id": "ref-uber-vibe",
+    "kind": "source",
+    "title": "Внутренняя платформа Vibe в Uber",
+    "summary": "Команда Uber рассказывает, кто создаёт внутренние приложения с агентами и как устроен доступ к сервисам.",
+    "url": "https://www.uber.com/gb/en/blog/ai-vibe-coding/"
+  },
+  {
+    "id": "salesforce",
+    "kind": "company",
+    "title": "Salesforce",
+    "summary": "Команда Agentforce описала переход на единый движок и применение модели решений для выбора темы."
+  },
+  {
+    "id": "meta",
+    "kind": "company",
+    "title": "Meta",
+    "summary": "Инженеры Meta сравнивали потоки данных рекламных моделей и проверяли, как агенты находят нарушения конфиденциальности в коде."
+  },
+  {
+    "id": "braintrust",
+    "kind": "company",
+    "title": "Braintrust",
+    "summary": "Команда сравнила способы хранения трасс агента и описала, как скрывать личные данные в журналах."
+  },
+  {
+    "id": "uber",
+    "kind": "company",
+    "title": "Uber",
+    "summary": "Инженеры Uber описали внутреннюю платформу Vibe и способ сверять действия агента с поручением пользователя."
+  }
+]

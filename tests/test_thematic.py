@@ -1,5 +1,6 @@
 """A thematic weekly preserves topics, the complete list, and the practical section."""
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -44,6 +45,9 @@ def run(folder,name):
 with tempfile.TemporaryDirectory() as temporary:
     site=Path(temporary)/'site'
     shutil.copytree(ROOT,site,ignore=shutil.ignore_patterns('.git','_site','__pycache__','content'))
+    # This fixture replaces the entire archive, including the editions linked from Handbook.
+    config = site / 'generator/handbook.py'
+    config.write_text(re.sub(r'^SLUGS = .*$', 'SLUGS = ()', config.read_text(), flags=re.M))
     (site/'content').mkdir()
     legacy=site/'content/2026-10-17-legacy-weekly.md'
     legacy.write_text('---\ndate: 2026-10-17\ntype: weekly\ntitle: Прежний формат\ncount: 1\ndetails: 1\nshorts: 0\n---\n# Прежний формат\n\n## Материал\n\n[Источник](https://example.com/legacy)\n\n## Что из этого применить в платформе\n\nПроверить в пилоте.\n\n## Все находки выпуска\n\n1. [Материал](https://example.com/legacy)\n')

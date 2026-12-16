@@ -6,11 +6,16 @@ from datetime import date
 from .calendar import calendar_pages
 from .handbook import (handbook_pages, HARNESS_PATH, COMPARE_PATH, COMPARE_SOURCE,
                        INDEX as HANDBOOK, PATHS as HANDBOOK_PATHS)
+from .knowledge import load_nodes
+from .kb_ui import INDEX as KNOWLEDGE, knowledge_pages
+from .kb_graph import graph_page
 from urllib.parse import urlsplit
 from .compact import compact_outline, parse_finding_ids, supporting_links, render_sources
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'_site'
 BASE='https://oleshiy.github.io/ai-practice-digest/'
+GRAPH = KNOWLEDGE + 'graph/'
+LIBRARY_ASSETS = ('handbook.css', 'handbook-nav.css', 'kb.css', 'kb.js', 'kb-graph.css', 'kb-graph.js')
 REQUIRED={'date','type','title'}
 TYPES={'daily','weekly','last10','last30','top30','working'}
 LABELS={'daily':'Суточный выпуск','weekly':'Недельный выпуск','last10':'10 суток','last30':'30 суток','top30':'Топ-подборка','working':'Рабочая подборка'}
@@ -205,17 +210,13 @@ def markdown(text,*,toc_sections=False,reserved_heading_ids=(),heading_ids=(),co
 
 def frame(title,description,body,path):
     prefix = '../' * path.count('/')
-    def stylesheet(name):
+    def asset(name):
         version = sha256((ROOT / 'assets' / name).read_bytes()).hexdigest()[:12]
-        return f'<link rel="stylesheet" href="{prefix}assets/{name}?v={version}">'
+        url = f'{prefix}assets/{name}?v={version}'
+        if name.endswith('.js'):
+            return f'<script defer src="{url}"></script>'
+        return f'<link rel="stylesheet" href="{url}">'
 
-    styles = stylesheet('style.css')
-    handbook = ''
-    if path.startswith(HANDBOOK):
-        styles += stylesheet('handbook.css')
-    if HANDBOOK_PATHS and (not path or path.startswith(HANDBOOK)):
-        active = ' aria-current="page"' if path == HANDBOOK else ''
-        handbook = f'<a href="{prefix}{HANDBOOK}"{active}>Handbook</a>'
     head = (
         '<!doctype html>\n<html lang="ru"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -230,15 +231,35 @@ def frame(title,description,body,path):
         f'<link rel="icon" type="image/png" sizes="32x32" href="{BASE}assets/favicon-32.png">'
     )
     if path == HARNESS_PATH:
-        return head + body
+        return head + asset('handbook-nav.css') + body
+    resources = asset('style.css')
+    if path.startswith(HANDBOOK):
+        resources += asset('handbook.css') + asset('handbook-nav.css')
+    elif path == GRAPH:
+        resources += asset('kb-graph.css') + asset('kb-graph.js')
+    elif path.startswith(KNOWLEDGE):
+        resources += asset('kb.css')
+        if path == KNOWLEDGE:
+            resources += asset('kb.js')
+    navigation = ''
+    if HANDBOOK_PATHS:
+        for target, label in ((HANDBOOK, 'Handbook'), (KNOWLEDGE, 'Knowledge Base')):
+            active = ' aria-current="page"' if path == target else ''
+            navigation += f'<a href="{prefix}{target}"{active}>{label}</a>'
     return (
-        f'{head}{styles}</head><body><a class="skip" href="#main">Перейти к содержанию</a>'
+        f'{head}{resources}</head><body><a class="skip" href="#main">Перейти к содержанию</a>'
         f'<header class="masthead"><a class="brand" href="{prefix}index.html">Практики <span>ИИ</span></a>'
-        f'<nav aria-label="Главная навигация"><a href="{prefix}archive.html">Выпуски</a>{handbook}'
+        f'<nav aria-label="Главная навигация"><a href="{prefix}archive.html">Выпуски</a>{navigation}'
         '<a href="https://github.com/oleshiy/ai-practice-digest">GitHub</a></nav></header>'
         f'{body}<footer><a href="{prefix}index.html">Практики ИИ</a>'
         '<p>Опыт компаний, исследования и ограничения. Пересказы со ссылками на источники.</p>'
         f'<a href="{prefix}archive.html">Все выпуски →</a></footer></body></html>\n')
+
+
+def library_pages(nodes):
+    yield from handbook_pages(ROOT, markdown, plain_inline, nodes)
+    yield from knowledge_pages(nodes)
+    yield graph_page(nodes)
 
 
 def build():
@@ -249,11 +270,18 @@ def build():
     shutil.copyfile(ROOT/'assets/favicon-32.png',OUT/'assets/favicon-32.png')
     shutil.copyfile(ROOT/'assets/favicon-16.png',OUT/'assets/favicon-16.png')
     if HANDBOOK_PATHS:
-        shutil.copyfile(ROOT/'assets/handbook.css',OUT/'assets/handbook.css')
-    for path, title, description, body in handbook_pages(ROOT, markdown, plain_inline):
-        folder = OUT / path
-        folder.mkdir(parents=True)
-        (folder / 'index.html').write_text(frame(title, description, body, path))
+        for name in LIBRARY_ASSETS:
+            source = ROOT / 'assets' / name
+            if source.is_symlink() or not source.is_file():
+                raise ValueError(f'Expected a local asset: {name}')
+            shutil.copyfile(source, OUT / 'assets' / name)
+        for path, title, description, body in library_pages(load_nodes(ROOT)):
+            if not re.fullmatch(r'(?:handbook|knowledge-base)/(?:[a-z0-9-]+/)*', path):
+                raise ValueError(f'Invalid page path: {path}')
+            folder = OUT / path
+            folder.mkdir(parents=True, exist_ok=True)
+            with (folder / 'index.html').open('x') as output:
+                output.write(frame(title, description, body, path))
     if COMPARE_PATH in HANDBOOK_PATHS:
         source = ROOT / COMPARE_SOURCE
         if source.is_symlink() or not source.is_file():
