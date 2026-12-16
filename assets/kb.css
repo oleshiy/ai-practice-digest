@@ -16,6 +16,9 @@
 .kb-stats {font-size: .88rem; color: var(--muted); margin: .65rem 0 1.15rem}
 .kb-stats b {color: var(--ink); font-variant-numeric: tabular-nums}
 .kb-stats a {margin-left: auto}
+.kb-topics {display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1rem; margin-bottom: 1rem; font-size: .88rem}
+.kb-topics a:first-child {color: var(--ink); font-weight: 600}
+.kb-topics a {padding: .2rem 0}
 .kb-pager {justify-content: center; margin: 1.2rem 0; gap: .3rem}
 .kb-pager a, .kb-pager strong {display: grid; place-items: center; min-width: 44px; min-height: 44px}
 .kb-pager strong {background: var(--wash); border-radius: .4rem}
@@ -88,12 +91,13 @@
 .kb-list li > span a {display: block; font-size: .82rem; font-weight: 400; margin-top: .25rem}
 .kb-stories h3 {font-size: 1.1rem; margin: 1.5rem 0 .7rem}
 .kb-stories li a + a {font-size: .86rem; white-space: nowrap; color: var(--muted)}
-.kb-list h2 {margin: 0 0 .4rem; font-size: 1.2rem; line-height: 1.35}
+.kb-list h2, .kb-list h3 {margin: 0 0 .4rem; font-size: 1.2rem; line-height: 1.35}
 .kb-list p {max-width: 72ch; color: var(--muted); margin: 0; font-size: .96rem}
 .kb-trail {font-size: .9rem; color: var(--muted); margin-bottom: 1.3rem}
 .kb-page h1 {max-width: 850px; text-wrap: balance}
 .kb-page section {margin-top: 2rem; padding-top: 1.15rem; border-top: 2px solid var(--line)}
 .kb-page h2 {margin: 0 0 .6rem; font-size: 1.4rem}
+.kb-page .kb-list li:last-child {border-bottom: 0; padding-bottom: 0}
 .kb-group:last-child {border: 0; padding-bottom: 0}
 .kb-group li + li {margin-top: .6rem}
 .kb-group li span {color: var(--muted)}
@@ -124,6 +128,8 @@
   .kb-group details {grid-column: 1}
 }
 @media (max-width: 600px) {
+  .kb-topics {gap: .2rem .8rem}
+  .kb-topics a:first-child {width: 100%}
   .kb .deck {font-size: .94rem; margin: .5rem 0 1rem}
   .kb-tabs {display: grid; grid-template-columns: 1fr 1fr; gap: .15rem .4rem; margin-top: .65rem}
   .kb-tabs a {justify-content: center; font-size: .85rem}

@@ -23,6 +23,15 @@ _SCOPES = {
 }
 _MODELS = ('fable', 'opus55', 'opus48', 'sonnet', 'haiku', 'sol', 'luna', 'kimi')
 _SHELLS = ('claude-code', 'codex', 'pi')
+_FEATURED_TOPIC = 'Ключевой материал по теме'
+
+
+def feature_topic(nodes, node):
+    """Choose the same reading for the Handbook and the topic card."""
+    if node['kind'] == 'chapter':
+        return next(key for _, key in node['links'] if nodes[key]['kind'] == 'topic')
+    if node['kind'] == 'finding':
+        return next((key for verb, key in node['links'] if verb == _FEATURED_TOPIC), None)
 
 
 def _unique(pairs):
@@ -124,9 +133,14 @@ def load_nodes(root, editions=()):
         from .kb_archive import archive_nodes
         add(archive_nodes(root, editions, nodes), archive=True)
     for key, node in nodes.items():
-        for _, target in node['links']:
+        featured = False
+        for verb, target in node['links']:
             if target not in nodes or target == key:
                 raise ValueError(f'{key}: invalid target {target}')
+            if verb == _FEATURED_TOPIC:
+                if featured or node['kind'] != 'finding' or nodes[target]['kind'] != 'topic':
+                    raise ValueError(f'{key}: expected one featured topic for a digest story')
+                featured = True
     return nodes
 
 
@@ -216,7 +230,7 @@ def _harness_nodes(root):
                        'оболочки и бенчмарка. Авторы сравнивают цены на общих задачах для пар '
                        'оболочек, которые работают с API модели без преобразования запросов.',
                links=[['Описано в', 'source-harnesstax'], ['Разобрано в главе', 'chapter-harnesstax'],
-                      ['Относится к теме', 'costs'], ['Относится к теме', 'agent-runtime'],
+                      ['Относится к теме', 'costs'], ['Относится к теме', 'harness'],
                       *(['Использует', b] for b in benches)])
     yield dict(id='source-harnesstax', kind='source', title='HarnessTax · arXiv v1', url=_PAPER,
                summary='Статья от 3 декабря 2026 года. Таблицы 6 и 7 содержат доли успешных '
@@ -246,7 +260,7 @@ def _harness_nodes(root):
                    summary=_model_summary(m, db[f'swe/{m}']))
     for shell in _SHELLS:
         versions = sorted({_version(*key.split('/'), shell) for key in db})
-        links = [['Участвует в', 'harnesstax'], ['Относится к теме', 'agent-runtime']]
+        links = [['Участвует в', 'harnesstax'], ['Относится к теме', 'harness']]
         if shell != 'pi':
             links.append(['Разработана компанией', 'anthropic' if shell == 'claude-code' else 'openai'])
         yield dict(id=shell, kind='tool', title=shells[shell], links=links, url=_PAPER + '#A7.T40',

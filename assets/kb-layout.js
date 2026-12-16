@@ -182,7 +182,8 @@
     }
     pack(groups, links, center);
     for (const g of groups) {
-      g.x *= 1.38;
+      // Give topic captions more room across the overview without stretching local views.
+      g.x *= center ? 1.38 : 2.2;
       put(g.id, g.x, g.y, 20);
     }
     const rx = Math.max(120, ...groups.map(g => Math.abs(g.x) + g.r));

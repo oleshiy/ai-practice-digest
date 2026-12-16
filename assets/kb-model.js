@@ -31,12 +31,14 @@ function KBModel(nodes, kinds = {}) {
   function search(query, kind = '', exclude = '') {
     const text = normalize(query.trim());
     const words = text.split(/\s+/);
-    const matches = [[], [], [], []];
+    const matches = [[], [], [], [], []];
     for (const id of sorted) {
       if (id === exclude || (kind && kind !== nodes[id].kind)) continue;
       const {title, terms} = index.get(id);
       if (!words.every(word => terms.includes(word))) continue;
-      const rank = id === text || title === text ? 0 : title.startsWith(text) ? 1 : title.includes(text) ? 2 : 3;
+      const topicAlias = nodes[id].kind === 'topic' && nodes[id].aliases?.some(alias => normalize(alias) === text);
+      const rank = id === text || title === text ? 0 : topicAlias ? 1 :
+        title.startsWith(text) ? 2 : title.includes(text) ? 3 : 4;
       matches[rank].push(id);
     }
     return matches.flat();

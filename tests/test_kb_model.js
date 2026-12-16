@@ -59,6 +59,16 @@ test('Search includes hidden nodes, aliases, normalized Russian text, dates, typ
   assert.deepEqual(model.search('march')[0], 'march');
 });
 
+test('Exact topic aliases outrank partial title matches, even for newer stories', () => {
+  const graph = KBModel({
+    story: {title: 'Навыки агентов', kind: 'finding', date: '2026-03-01'},
+    skills: {title: 'Skills', kind: 'topic', aliases: ['Скиллы', 'Навыки']},
+    overview: {title: 'Навыки', kind: 'chapter'},
+  });
+  assert.deepEqual(graph.search(' НАВЫКИ '), ['overview', 'skills', 'story']);
+  assert.deepEqual(graph.search('навык'), ['story', 'overview', 'skills']);
+});
+
 test('Date boundaries are inclusive. Undated neighbors must match the topic and period together.', () => {
   assert.equal(model.minDate, '2026-02-28');
   assert.equal(model.maxDate, '2026-03-01');

@@ -48,8 +48,26 @@ class ArchiveTopics(unittest.TestCase):
         self.assertEqual(targets('Pi и Codex'), {'pi', 'codex'})
         self.assertEqual(targets('Агент на Raspberry Pi и Pi API'), set())
         self.assertEqual(targets('Meta-Harness и технический writer', 'https://google.com/nvidia'),
-                         {'agent-runtime'})
+                         set())
         self.assertEqual(targets('LangSmith Chat и Claude'), set())
+
+    def test_agent_practices_are_independent(self):
+        for example, expected in (
+                ('SKILL.md', {'skills'}), ('Плагин Superpowers', {'skills'}),
+                ('Навыки для агентов', {'skills'}), ('Model Context Protocol', {'mcp'}),
+                ('MCP Gateway', {'mcp'}), ('Агентная обвязка', {'harness'}),
+                ('HarnessTax', {'harness'}), ('Обвязка агента', {'harness'}),
+                ('Вызов инструмента', {'tools-and-skills'}),
+                ('Агент загрузил SKILL.md через MCP-сервер', {'skills', 'mcp'})):
+            with self.subTest(example=example):
+                self.assertEqual(targets(example), expected)
+
+        for example in ('Навыки сотрудников', 'Без навыков разработки', 'Навыки движения робота',
+                        'WebMCP', 'Услуга доступна через API или MCP.', 'Оболочка вируса',
+                        'Получить оболочку сервера', 'Тестовая обвязка', 'Агент пишет fuzzing harness',
+                        'Фаззинг-обвязки', 'https://example.org/harness/skills/mcp/'):
+            with self.subTest(example=example):
+                self.assertFalse(targets('Обзор', example) & {'skills', 'mcp', 'harness'})
 
     def test_no_generic_fallback(self):
         self.assertEqual(targets('Агент принял решение', 'Тест, данные и память', 'Опыт компаний'), set())
@@ -61,7 +79,8 @@ class ArchiveTopics(unittest.TestCase):
         examples = {
             'open-models': 'Открытые веса', 'model-selection': 'Выбор модели',
             'decision-models': 'Модели принятия решений', 'data': 'Разметка данных',
-            'agent-runtime': 'Оболочка агента', 'tools-and-skills': 'Вызов инструмента',
+            'skills': 'Agent Skills', 'mcp': 'MCP-сервер', 'harness': 'Оболочка агента',
+            'agent-runtime': 'Координация агентов', 'tools-and-skills': 'Вызов инструмента',
             'context-and-memory': 'Сжатие контекста', 'infrastructure': 'Инференс',
             'observability': 'Трассировка', 'security': 'Конфиденциальность',
             'agent-security-identity': 'Полномочия агента', 'costs': 'Расход токенов',

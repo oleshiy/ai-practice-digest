@@ -55,6 +55,23 @@ class KnowledgeUI(unittest.TestCase):
                     self.assertIn(escape(verb), body)
                     self.assertIn(f'href="../{key}/"', self.pages[INDEX + target + '/'])
 
+    def test_agent_topics_link_to_their_handbook_section_and_reading(self):
+        index = self.pages[INDEX]
+        for key, example in [('skills', 'digest-superpowers-codex'),
+                             ('mcp', 'digest-2026-10-01-daily-section-2'),
+                             ('harness', 'chapter-harnesstax')]:
+            title = self.nodes[key]['title']
+            self.assertIn(f'href="{key}/">{title}</a>', index)
+            body = self.pages[INDEX + key + '/']
+            self.assertIn(f'href="../../handbook/#{key}"', body)
+            self.assertIn(f'href="../?tag={key}"', body)
+            self.assertIn(f'href="../graph/#{key}"', body)
+            self.assertEqual(body.count(f'href="../{example}/"'), 1)
+            featured = body.split('<section', 1)[1].split('</section>', 1)[0]
+            self.assertIn(escape(self.nodes[example]['summary']), featured)
+            self.assertIn(f'href="../{example}/"', featured)
+            self.assertIn(f'href="../../{self.nodes[example]["url"]}"', featured)
+
     def test_measurements_and_filters(self):
         self.assertIn('../?kind=result&amp;model=fable', self.pages[INDEX + 'fable/'])
         self.assertIn('../?kind=result&amp;bench=swe', self.pages[INDEX + 'swe/'])

@@ -7,7 +7,8 @@ import json
 from urllib.parse import urlencode
 
 from .calendar import GENITIVE
-from .knowledge import KINDS
+from .handbook import topic_anchor
+from .knowledge import KINDS, feature_topic
 
 
 INDEX = 'knowledge-base/'
@@ -166,7 +167,7 @@ def catalog_paths(nodes):
                       for pos in range(PAGE_SIZE, len(nodes), PAGE_SIZE)]
 
 
-def static_row(node, nodes, prefix):
+def static_row(node, nodes, prefix, *, featured=False):
     kind = node['kind']
     stamp = date_label(node)
     label = KINDS[kind]
@@ -175,10 +176,21 @@ def static_row(node, nodes, prefix):
     if 'cost' in node:
         body = measurement(node, nodes, prefix)
     else:
-        body = (f'<div><h2>{link(prefix + node["id"] + "/", node["title"])}</h2>'
+        heading = 'h3' if featured else 'h2'
+        body = (f'<div><{heading}>{link(prefix + node["id"] + "/", node["title"])}</{heading}>'
                 f'<p>{escape(node["summary"])}</p></div>')
-    direct = publication(node, prefix + '../') if kind in ('edition', 'finding', 'source') else ''
+    direct = publication(node, prefix + '../') if featured or kind in ('edition', 'finding', 'source') else ''
     return f'<li><span>{escape(label)}{direct}</span>{body}</li>'
+
+
+def architecture_nav(nodes):
+    area = nodes.get('agent-architecture')
+    if not area:
+        return ''
+    topics = ''.join(link(key + '/', nodes[key]['title']) for _, key in area['links']
+                     if nodes[key]['kind'] == 'topic')
+    return ('<nav class="kb-topics" aria-label="Темы архитектуры агентов">'
+            + link(area['id'] + '/', area['title']) + topics + '</nav>')
 
 
 def catalog(nodes, ordered, paths, number):
@@ -218,7 +230,7 @@ def catalog(nodes, ordered, paths, number):
         '<h1>Knowledge Base</h1>'
         '<nav class="kb-actions" aria-label="Смотреть также">'
         '<a href="../handbook/">Handbook</a><a class="kb-graph" href="graph/">Граф связей →</a>'
-        f'</nav></header>{stats or f"<p class=deck>{INTRO}</p>"}{controls(ordered, counts)}'
+        f'</nav></header>{stats or f"<p class=deck>{INTRO}</p>"}{architecture_nav(nodes)}{controls(ordered, counts)}'
         '<div id="kb-static"><noscript>Для поиска и фильтров включите JavaScript.</noscript>'
         f'<p id="kb-loading" role="status" hidden></p>{navigation}</div>'
         f'<ul class="kb-list" id="kb-list" data-index="catalog.json?v={version}">{rows}</ul>'
@@ -239,14 +251,16 @@ def listing(items, limit=6):
             f'{group(items[limit:])}</details>')
 
 
-def references(title, relations, nodes, *, reverse=False):
+def references(title, relations, nodes, *, reverse=False, topic=False):
     """Keep verb phrases in their original direction for both ends of a link."""
     groups = defaultdict(list)
     for verb, key in relations:
         other = nodes[key]
         kind = other['kind']
         subject = link('../' + key + '/', other['title'])
-        if reverse:
+        if topic and kind == 'finding' and (date := date_label(other)):
+            row = f'{subject} <span>· {date}</span>'
+        elif reverse:
             row = f'{subject} <span>· «{escape(verb)}»</span>'
         else:
             row = f'<span>{escape(verb)}</span> {subject}'
@@ -292,17 +306,19 @@ def edition_stories(stories):
 
 def entity(node, nodes, incoming):
     key, kind = node['id'], node['kind']
-    related, results, stories = [], {}, []
+    related, results, stories, featured = [], {}, [], []
     for verb, source in incoming:
         other = nodes[source]
         if kind == 'edition' and other.get('position') and other['edition'] == node['edition']:
             stories.append(other)
         elif 'cost' in other:
             results[source] = measurement(other, nodes, '../')
+        elif kind == 'topic' and feature_topic(nodes, other) == key:
+            featured.append(other)
         else:
             related.append((verb, source))
     handbook = {'benchmark': ('benchmarks', 'Бенчмарки'), 'task': ('tasks', 'Задачи'),
-                'topic': ('topics', 'Темы')}
+                'topic': (topic_anchor(key), 'Тема') if featured else ('topics', 'Темы')}
     related_chapter = ''
     if kind in handbook:
         section, name = handbook[kind]
@@ -315,6 +331,12 @@ def entity(node, nodes, incoming):
         compare = link(href, 'Сравнить результаты →' if results else 'Все результаты →')
     if stories:
         compare = link('../' + query(edition=key), 'Поиск по выпуску →')
+    if kind == 'topic':
+        compare = link('../' + query(tag=key), 'Все материалы по теме →')
+    reading = ''
+    if featured:
+        items = ''.join(static_row(item, nodes, '../', featured=True) for item in featured)
+        reading = f'<section><h2>С чего начать</h2><ul class="kb-list">{items}</ul></section>'
     if results:
         comparisons = (
             f'<section><h2>Замеры HarnessTax · {len(results)}</h2>'
@@ -331,8 +353,10 @@ def entity(node, nodes, incoming):
         f'<a class="kb-graph" href="../graph/#{key}">На графе →</a></nav>'
         + (metrics(node) if 'cost' in node else '')
         + edition_stories(stories)
+        + reading
         + outgoing(node, nodes)
-        + references('Где упоминается', related, nodes, reverse=True)
+        + references('По теме' if kind == 'topic' else 'Где упоминается', related, nodes,
+                     reverse=True, topic=kind == 'topic')
         + comparisons + '</main>')
 
 

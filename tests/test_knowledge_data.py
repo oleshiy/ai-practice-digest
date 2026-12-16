@@ -22,7 +22,7 @@ class KnowledgeData(unittest.TestCase):
         self.template.write_text(self.html)
         self.folder = self.root / 'knowledge'
         self.folder.mkdir()
-        required = ('chapter-harnesstax', 'benchmarks', 'agent-runtime', 'costs',
+        required = ('chapter-harnesstax', 'benchmarks', 'agent-runtime', 'harness', 'costs',
                     'anthropic', 'openai')
         self.write('topics', [self.node(key) for key in required])
 
@@ -82,6 +82,23 @@ class KnowledgeData(unittest.TestCase):
         (self.folder / 'linked.json').symlink_to(path)
         with self.assertRaises(ValueError):
             load_nodes(self.root)
+
+    def test_harness_topic_connects_the_study_and_shells(self):
+        nodes = load_nodes(self.root)
+        related = {key for key, node in nodes.items()
+                   if ['Относится к теме', 'harness'] in node['links']}
+        self.assertEqual(related, {'harnesstax', 'claude-code', 'codex', 'pi'})
+
+    def test_featured_story_has_one_primary_topic(self):
+        featured = 'Ключевой материал по теме'
+        story = dict(id='story', kind='finding', title='Сюжет', summary='Описание.',
+                     url='2026-12-03-daily.html#section-1')
+        self.write('story', [dict(story, links=[[featured, 'harness'], ['См. также', 'costs']])])
+        self.assertIn('story', load_nodes(self.root))
+        for targets in [('harness', 'costs'), ('harnesstax',)]:
+            self.write('story', [dict(story, links=[[featured, key] for key in targets])])
+            with self.subTest(targets=targets), self.assertRaises(ValueError):
+                load_nodes(self.root)
 
     def test_every_published_measurement(self):
         nodes = load_nodes(self.root)

@@ -93,6 +93,32 @@ class Archive(unittest.TestCase):
             if node['kind'] == 'finding':
                 self.assertIn('position', current)
 
+    def test_distinct_agent_topics_in_curated_and_generated_stories(self):
+        examples = {
+            'skills': ['digest-superpowers-codex', 'digest-aixdecision',
+                       'digest-2026-11-19-daily-finding-16', 'digest-2026-09-25-daily-section-8',
+                       'digest-2026-11-23-daily-finding-1', 'digest-2026-12-01-daily-finding-6'],
+            'mcp': ['digest-2026-09-11-daily-section-5', 'digest-2026-11-05-daily-section-49',
+                    'digest-2026-10-01-daily-section-2', 'digest-2026-10-27-daily-section-7',
+                    'digest-2026-11-12-daily-finding-55'],
+            'harness': ['chapter-harnesstax', 'digest-frontierharness',
+                        'digest-2026-09-30-daily-section-8', 'digest-2026-10-08-daily-section-23',
+                        'digest-2026-10-22-daily-section-37', 'digest-2026-12-15-daily-section-6'],
+        }
+        for topic, ids in examples.items():
+            for key in ids:
+                with self.subTest(key=key):
+                    links = {target for _, target in self.nodes[key]['links']}
+                    self.assertEqual(links.intersection(examples), {topic})
+        for key in ('digest-superpowers-codex', 'digest-async-tools'):
+            links = {target for _, target in self.nodes[key]['links']}
+            self.assertEqual('tools-and-skills' in links, key == 'digest-async-tools')
+        self.assertEqual(self.nodes['chapter-harnesstax']['links'][0][1], 'harness')
+        self.assertEqual(self.nodes['digest-2026-10-01-daily-section-2']['url'],
+                         '2026-10-01-daily.html#section-2')
+        self.assertEqual(self.nodes['ref-c0ca20344316889ebcb5']['url'],
+                         'https://www.uber.com/gb/en/blog/designing-mcp-gateway/')
+
     def test_mixed_formats_and_bibliography(self):
         counts = {'2026-12-15-daily': 41, '2026-10-03-weekly': 16,
                   '2026-09-10-daily': 11, '2026-09-13-platform-practices': 17,

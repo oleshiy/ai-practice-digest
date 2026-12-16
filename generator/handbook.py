@@ -4,7 +4,7 @@ from dataclasses import dataclass, replace
 from html import escape
 import re
 
-from .knowledge import KINDS
+from .knowledge import KINDS, feature_topic
 
 
 SLUGS = ('agent-security-identity', 'decision-models', 'harnesstax')
@@ -71,13 +71,14 @@ def tags(nodes, node, prefix, *, preview=False):
     return f'<div class="book-tags">{rows}</div>'
 
 
-def feature(nodes, node, entry=None):
+def feature(nodes, node, entry=None, *, topic=None):
     if entry:
         kind, href, title, description = 'Глава', entry.slug + '/', entry.title, entry.description
     else:
         kind, href = 'Из дайджеста', '../' + node['url']
         title, description = node['title'], node['summary']
-    return (f'<div class="book-feature"><span class="book-label">{kind}</span>'
+    label = entity(topic, '../') if topic else ''
+    return (f'<div class="book-feature"><header>{label}<span class="book-label">{kind}</span></header>'
             f'<h3><a href="{escape(href)}">{escape(title)}</a></h3>'
             f'<p>{escape(description)}</p>{tags(nodes, node, "../", preview=True)}</div>')
 
@@ -86,7 +87,7 @@ def quick_links(book, nodes):
     links = []
     for entry in book[:3]:
         primary = linked(nodes, nodes['chapter-' + entry.slug], 'topic')[0]['title']
-        label = primary if entry.title.startswith(primary) else entry.title
+        label = primary if entry.title.startswith((primary + ' ', primary + '.')) else entry.title
         links.append(f'<a href="{entry.slug}/">{escape(label)}</a>')
     if len(book) > 3:
         links.append('<a href="../knowledge-base/?kind=chapter">Все главы →</a>')
@@ -94,19 +95,31 @@ def quick_links(book, nodes):
             f'<span class="book-label">Главы</span><div>{" ".join(links)}</div></nav>')
 
 
+def topic_anchor(key):
+    # Keep the existing benchmark directory at its original address.
+    return 'topic-' + key if key in {'main', 'topics', 'tasks', 'benchmarks'} else key
+
+
 def contents(book, nodes):
-    # The first topic on a chapter is its home in the book. Other tags are cross-references.
     by_topic = defaultdict(list)
     for entry in book:
         chapter = nodes['chapter-' + entry.slug]
-        primary = linked(nodes, chapter, 'topic')[0]
-        by_topic[primary['id']].append(feature(nodes, chapter, entry))
+        by_topic[feature_topic(nodes, chapter)].append((chapter, entry))
     findings = [node for node in nodes.values() if node['kind'] == 'finding'
                 and node.get('url') and not node['url'].startswith('https://')]
+    for node in findings:
+        if topic := feature_topic(nodes, node):
+            by_topic[topic].append((node, None))
     for number, area in enumerate(linked(nodes, nodes['handbook'], 'area'), 1):
         topics = linked(nodes, area, 'topic')
         links = ''.join(f'<li>{entity(topic, "../")}</li>' for topic in topics)
-        highlights = ''.join(row for topic in topics for row in by_topic[topic['id']])
+        highlights = ''
+        for topic in topics:
+            key = topic['id']
+            if not by_topic[key]:
+                continue
+            items = ''.join(feature(nodes, node, entry, topic=topic) for node, entry in by_topic[key])
+            highlights += f'<div class="book-topic" id="{topic_anchor(key)}">{items}</div>'
         if not highlights:
             ids = {topic['id'] for topic in topics}
             example = next((n for n in findings if any(target in ids for _, target in n['links'])), None)
@@ -210,7 +223,7 @@ def handbook_pages(root, markdown, plain_inline, nodes=None):
         return
     listings = [
         replace(entry, topic='Бенчмарки', title='HarnessTax',
-                description='Сравните цену и долю успешных запусков одной модели в Claude Code, Codex и Pi на четырёх бенчмарках.')
+                description=nodes['chapter-harnesstax']['summary'] if nodes is not None else entry.description)
         if entry.slug == 'harnesstax' else entry for entry in book
     ]
     if nodes is not None:

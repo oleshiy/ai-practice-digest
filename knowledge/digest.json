@@ -103,6 +103,7 @@
     "url": "2026-12-12-daily.html#section-4",
     "links": [
       ["Раскрывает тему", "decision-models"],
+      ["Раскрывает тему", "skills"],
       ["Описывает навыки для", "claude-code"],
       ["Ссылается на", "ref-aixdecision"],
       ["Ссылается на обзор", "ref-aixdecision-review"]
@@ -200,7 +201,7 @@
     "summary": "Рэндал Олсон сравнил запуски с плагином и без него на 30 сложных задачах LongTail-SWE и 12 из SWE-bench-Live. У Sol медианная оценка стоимости токенов на задачу с учётом субагентов выросла с $0,75 до $2,19.",
     "url": "2026-12-14-daily.html#section-9",
     "links": [
-      ["Раскрывает тему", "tools-and-skills"],
+      ["Ключевой материал по теме", "skills"],
       ["Сравнивает запуски в", "codex"],
       ["Ссылается на", "ref-superpowers-codex"]
     ]
@@ -210,7 +211,29 @@
     "kind": "source",
     "title": "Эксперимент Рэндала Олсона с Superpowers",
     "summary": "Плагин предписывает составить спецификацию и план до написания кода. Автор засчитывал решение, если оно проходило все обязательные проверки.",
-    "url": "https://www.randalolson.com/2026/12/12/superpowers-plugin-coding-agent"
+    "url": "https://www.randalolson.com/2026/12/12/superpowers-plugin-coding-agent",
+    "aliases": ["https://www.randalolson.com/2026/12/12/superpowers-plugin-coding-agent/"]
+  },
+  {
+    "id": "digest-2026-10-01-daily-section-2",
+    "kind": "finding",
+    "title": "Как Uber управляет доступом к инструментам через MCP Gateway",
+    "summary": "Шлюз собирает каталог инструментов из описаний API и списков MCP-серверов. Владелец сервиса проверяет описание и открывает доступ. Для каждого инструмента можно отдельно задать права человека, сервиса и агента.",
+    "url": "2026-10-01-daily.html#section-2",
+    "links": [
+      ["Ключевой материал по теме", "mcp"],
+      ["Раскрывает тему", "tools-and-skills"],
+      ["Описывает опыт", "uber"],
+      ["Ссылается на", "ref-c0ca20344316889ebcb5"]
+    ]
+  },
+  {
+    "id": "ref-c0ca20344316889ebcb5",
+    "kind": "source",
+    "title": "Как устроен MCP Gateway в Uber",
+    "summary": "Инженеры Uber описывают поиск инструментов, согласование изменений и проверку прав при вызове.",
+    "url": "https://www.uber.com/gb/en/blog/designing-mcp-gateway/",
+    "aliases": ["www.uber.com"]
   },
   {
     "id": "digest-async-tools",
@@ -456,6 +479,7 @@
     "url": "2026-11-18-daily.html#finding-11",
     "links": [
       ["Раскрывает тему", "costs"],
+      ["Раскрывает тему", "harness"],
       ["Ссылается на", "ref-frontierharness"]
     ]
   },

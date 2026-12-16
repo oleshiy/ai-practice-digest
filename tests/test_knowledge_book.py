@@ -42,6 +42,23 @@ class BookNavigation(unittest.TestCase):
             self.assertIn('../knowledge-base/?kind=' + kind, page.links)
         self.assertIn('harnesstax/#swe/fable/all', page.links)
 
+    def test_agent_topics_have_distinct_examples_and_stable_links(self):
+        body = self.pages[INDEX].split('id="agent-architecture"', 1)[1].split('</section>', 1)[0]
+        self.assertIn('href="../knowledge-base/tools-and-skills/">Инструменты агентов</a>', body)
+        self.assertIn('href="../knowledge-base/agent-runtime/"', body)
+        for title, href in [('Skills', '../2026-12-14-daily.html#section-9'),
+                            ('MCP', '../2026-10-01-daily.html#section-2'),
+                            ('Harness', 'harnesstax/')]:
+            key = title.lower()
+            self.assertEqual(body.split('</ul>', 1)[0].count(f'href="../knowledge-base/{key}/">{title}</a>'), 1)
+            self.assertIn(key, Page(body).ids)
+            section = body.split(f'id="{key}"', 1)[1].split('</div>', 1)[0]
+            self.assertIn(f'../knowledge-base/{key}/', Page(section).links)
+            self.assertIn(href, Page(section).links)
+            self.assertEqual(body.count(f'href="{href}"'), 1)
+        self.assertIn('href="harnesstax/">HarnessTax</a>', self.pages[INDEX].split('id="topics"', 1)[0])
+        self.assertIn(escape(self.nodes['chapter-harnesstax']['summary']), body)
+
     def test_tags_graph_and_related_materials_in_every_chapter(self):
         for entry in chapters(ROOT):
             key = 'chapter-' + entry.slug

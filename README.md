@@ -21,6 +21,8 @@ python3 check.py
 
 [Handbook](https://oleshiy.github.io/ai-practice-digest/handbook/) объединяет главы по инженерным задачам и темам. [Бенчмарки](https://oleshiy.github.io/ai-practice-digest/handbook/#benchmarks) ведут к отдельным измерениям. В [HarnessTax](https://oleshiy.github.io/ai-practice-digest/handbook/harnesstax/) можно выбрать бенчмарк, модель и оболочку. Ссылка сохраняет этот выбор.
 
+В «Архитектуре агентов» есть отдельные подборки [Skills](https://oleshiy.github.io/ai-practice-digest/handbook/#skills) про инструкции для повторяемых задач, [MCP](https://oleshiy.github.io/ai-practice-digest/handbook/#mcp) про подключение инструментов и данных по протоколу Model Context Protocol и [Harness](https://oleshiy.github.io/ai-practice-digest/handbook/#harness) про оболочки, которые управляют работой модели. Из каждой подборки можно перейти в базу знаний и на граф.
+
 Главы лежат в `handbook/<slug>.md`. В начале файла между строками `---` укажите `topic` и `description`. Затем добавьте заголовок первого уровня, разделы второго уровня и ссылки на первоисточники. Порядок задаёт `SLUGS` в `generator/handbook.py`. Три первые главы также попадают в меню быстрого доступа. При изменении заголовка сохраните имя файла и адрес главы.
 
 ## Knowledge Base
@@ -28,6 +30,8 @@ python3 check.py
 В [Knowledge Base](https://oleshiy.github.io/ai-practice-digest/knowledge-base/) есть поиск и фильтр по типу материала. У каждой записи свой адрес `knowledge-base/<id>/`. [Граф связей](https://oleshiy.github.io/ai-practice-digest/knowledge-base/graph/) открывает выбранную запись по ссылке `knowledge-base/graph/#<id>`. Без JavaScript остаются доступны каталог и страницы записей.
 
 Для новой главы добавьте в `knowledge/chapters.json` запись с `id` вида `chapter-<slug>` и `kind` со значением `chapter`. Заполните `title`, `summary`, `url` и `links` по образцу соседних глав. В каждой паре `links` укажите подпись связи и идентификатор существующей записи. Первая связь с темой из `knowledge/topics.json` определяет раздел оглавления.
+
+Чтобы выделить сюжет выпуска в оглавлении Handbook и на странице темы, укажите в его записи в `knowledge/digest.json` связь `["Ключевой материал по теме", "skills"]`, подставив нужный идентификатор темы. У одного сюжета может быть только одна такая связь. Дополнительные темы укажите обычными связями.
 
 При сборке генератор читает все опубликованные выпуски из `content/`. Каждый выпуск и каждый сюжет получают отдельные записи. Например, на [графе за 15 декабря](https://oleshiy.github.io/ai-practice-digest/knowledge-base/graph/#edition-2026-12-15-daily) можно выбрать сюжет и перейти к его источникам. В [каталоге](https://oleshiy.github.io/ai-practice-digest/knowledge-base/?edition=edition-2026-12-15-daily) фильтр «Сюжеты выпуска» показывает их в порядке чтения. Для нового выпуска достаточно добавить Markdown.
 

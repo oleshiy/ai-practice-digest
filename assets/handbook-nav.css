@@ -62,7 +62,11 @@
   margin-bottom: .35rem;
 }
 .book li a {display: inline-block; padding: .14rem 0; font-size: .93rem; line-height: 1.45}
-.book-feature + .book-feature {margin-top: 1.45rem}
+.book-topic {scroll-margin-top: 1.2rem}
+.book-topic + .book-topic, .book-feature + .book-feature {margin-top: 1.45rem}
+.book-feature header {display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .8rem; margin-bottom: .35rem}
+.book-feature header a {font-size: .96rem; font-weight: 650}
+.book-feature header .book-label {margin: 0}
 .book-feature .book-label {color: #006956}
 .book-feature h3 {margin: 0; font-size: 1.22rem; line-height: 1.35; text-wrap: pretty}
 .book-feature p {margin: .5rem 0; font-size: .96rem; line-height: 1.55; color: var(--muted)}
@@ -101,7 +105,7 @@
   .book-part, .book #tasks {padding: 1.4rem 0}
   .book li a {padding: .25rem 0}
   .book h2 {margin-bottom: .7rem}
-  .book-feature {padding-left: .85rem; border-left: 2px solid var(--line)}
+  .book-topic, .book-part > div > .book-feature {padding-left: .85rem; border-left: 2px solid var(--line)}
   .book-links {gap: .5rem 1rem}
   .book-tags > div {gap: .35rem .4rem}
   .book-tags > div + div {margin-top: .45rem}

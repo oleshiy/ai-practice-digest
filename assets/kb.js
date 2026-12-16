@@ -15,6 +15,7 @@
       row.label = data.kinds[row.kind];
       row.dateLabel = row.date ? dates.format(new Date(row.date)).replace(/ г\.$/, '') : '';
       row.titleKey = normalize(row.title);
+      if (row.kind === 'topic') row.topicKeys = [row.titleKey, ...(row.aliases || []).map(normalize)];
       row.text = normalize([row.title, row.summary, row.label, row.date, row.dateLabel, row.section,
                             row.url, ...(row.aliases || [])].join(' '));
       row.neighbors = new Set(row.tags);
@@ -85,8 +86,9 @@
       filters.every(key => row.neighbors.has(key)) &&
       (exactUrl ? row.url === q.trim() : day ? row.date?.endsWith(day) : words.every(word => row.text.includes(word))));
     if (q && !day && !exactUrl) {
-      const named = row => words.every(word => row.titleKey.includes(word));
-      matches.sort((a, b) => Number(named(b)) - Number(named(a)));
+      const term = words.join(' ');
+      const rank = row => row.topicKeys?.includes(term) ? 2 : Number(words.every(word => row.titleKey.includes(word)));
+      matches.sort((a, b) => rank(b) - rank(a));
     }
     const pages = Math.ceil(matches.length / pageSize);
     page = Number.isSafeInteger(page) ? Math.max(1, Math.min(page, pages)) : 1;
