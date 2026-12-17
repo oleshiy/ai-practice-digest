@@ -3,7 +3,7 @@ from pathlib import Path
 import html,json,re,shutil
 from hashlib import sha256
 from datetime import date
-from . import notes
+from . import comparison, notes
 from .calendar import calendar_pages
 from .handbook import (handbook_pages, HARNESS_PATH, COMPARE_PATH, COMPARE_SOURCE,
                        INDEX as HANDBOOK, PATHS as HANDBOOK_PATHS)
@@ -243,7 +243,9 @@ def frame(title,description,body,path):
     if path == HARNESS_PATH:
         return head + asset('handbook-nav.css') + body
     resources = asset('style.css')
-    if path.startswith('notes/'):
+    if path == comparison.PATH:
+        resources += ''.join(asset(name) for name in comparison.ASSETS)
+    elif path.startswith('notes/'):
         resources += notes.HEAD
     elif path.startswith(HANDBOOK):
         resources += asset('handbook.css') + asset('handbook-nav.css')
@@ -341,6 +343,12 @@ def build():
             redirect=frame(e['title'],e['subtitle'],alias_body,target)
             redirect=redirect.replace('</head>','<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url='+target+'"><script>location.replace('+json.dumps(target)+'+location.search+location.hash)</script></head>')
             (OUT/(e['redirect_from']+'.html')).write_text(redirect)
+    if any(e['slug'] == comparison.ORIGINAL for e in EDITIONS):
+        folder = OUT / comparison.PATH
+        folder.mkdir(parents=True)
+        for name in comparison.ASSETS:
+            shutil.copyfile(ROOT / 'assets' / name, OUT / 'assets' / name)
+        (folder / 'index.html').write_text(frame(*comparison.page(ROOT, inline), comparison.PATH))
     (OUT/'.nojekyll').write_text('')
     (OUT/'404.html').write_text(frame('Страница не найдена','Вернитесь к выпускам.', '<main id="main" class="home"><h1>Такой страницы нет</h1><p><a href="archive.html">Открыть архив выпусков</a></p></main>','404.html'))
     print('Built',len(EDITIONS),'editions and home/archive into _site')

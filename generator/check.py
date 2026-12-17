@@ -1,5 +1,6 @@
 """Check publication boundaries, complete lists and local navigation."""
 from pathlib import Path
+from html import unescape
 from html.parser import HTMLParser
 from urllib.parse import urljoin,urlsplit,unquote
 from . import notes
@@ -9,7 +10,7 @@ from .kb_ui import catalog_json, catalog_paths
 import json
 import re,struct
 from .provided_source import provided_source,provided_topic,NOTE
-from .compact import LINK, compact_outline
+from .compact import LINK, compact_outline, plain_inline
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'_site'
 class Page(HTMLParser):
@@ -110,6 +111,33 @@ def archive_coverage(nodes):
     return sources
 
 
+def check_comparison(page, rendered):
+    assert '../../2026-12-16-daily.html' in page.links
+    groups = re.findall(r'<article id="([^"]+)".*?>(.*?)</article>', rendered, re.S)
+    assert len(groups) == 39, 'incomplete comparison'
+    for anchor, group in groups:
+        assert '#' + anchor in page.links
+        assert re.findall(r'data-version="(.)"', group) == list('abcd'), anchor
+    notes = (ROOT / 'compare/2026-12-16/notes.md').read_text().strip().split('\n\n')
+    expected_notes = dict(zip([key.removeprefix('## ') for key in notes[::2]], notes[1::2], strict=True))
+    rendered_notes = {}
+    for anchor, group in groups:
+        for version, card in re.findall(r'<section data-version="(.)">(.*?)</section>', group, re.S):
+            for note in re.findall(r'<aside class="clarification"><strong>Уточнение</strong>(.*?)</aside>', card, re.S):
+                assert version == 'a' and anchor not in rendered_notes, anchor
+                rendered_notes[anchor] = unescape(note)
+    assert rendered_notes == expected_notes, 'misplaced or missing clarifications'
+    for letter in 'abcd':
+        source = (ROOT / 'compare/2026-12-16' / f'{letter.upper()}.md').read_text()
+        versions = re.findall(fr'<section data-version="{letter}">(.*?)</section>', rendered, re.S)
+        assert Page(''.join(versions)).links == [url for _, url in LINK.findall(source)], letter
+        blocks = re.findall(r'<(?:h3|p)>(.*?)</(?:h3|p)>', ''.join(versions), re.S)
+        actual = [unescape(re.sub('<[^>]+>', '', block)) for block in blocks]
+        expected = [plain_inline(block.removeprefix('### ')) for block in source.strip().split('\n\n')
+                    if not block.startswith('## ')]
+        assert actual == expected, ('comparison text', letter)
+
+
 def check():
     from .build import markdown,BASE,EDITIONS,FIGURE,figure_asset,KNOWLEDGE,GRAPH,LIBRARY_ASSETS
     sample='# Выпуск\n\n## Материал\n\n1. [Первый](https://example.com/one)\n\n    Первый абзац.\n\n    Второй абзац.\n\n2. [Второй](https://example.com/two)\n\n    Текст.\n\nКонечная статистика.\n'
@@ -157,6 +185,11 @@ def check():
         head = (OUT / name).read_text().partition('</head>')[0]
         assert '<meta name="robots" content="noindex,nofollow">' in head, name
     expected = note_paths | edition_paths | aliases | set(by_month) | handbook_paths | knowledge_paths | {'index.html', 'archive.html', '404.html'}
+    if '2026-12-16-daily.html' in edition_paths:
+        comparison = 'compare/2026-12-16/index.html'
+        expected.add(comparison)
+        assert comparison in pages, 'missing comparison page'
+        check_comparison(pages[comparison], (OUT / comparison).read_text())
     assert set(pages) == expected, set(pages) ^ expected
     dynamic_hashes = harness_hashes(ROOT) if HARNESS_PATH in PATHS else set()
     assert (INDEX in pages['index.html'].links) == bool(handbook_paths)
@@ -255,7 +288,7 @@ def check():
             missing = {url for url in source_links if not url.startswith(BASE)} - sources_by_page[e['slug']+'.html']
             assert not missing, (e['slug'], 'missing graph sources', sorted(missing))
     forbidden=r'n8n-ai-digest|/Users/|runtime/monthly|material_id|unit_id|record_hash|github_pat_|ghp_[A-Za-z0-9]{20}|BEGIN .*PRIVATE KEY'
-    for folder in [ROOT/'content',ROOT/'handbook',ROOT/'knowledge',ROOT/'notes',OUT]:
+    for folder in [ROOT/'content',ROOT/'handbook',ROOT/'knowledge',ROOT/'notes',ROOT/'compare',OUT]:
         for f in folder.rglob('*'):
             if f.is_file() and f.suffix!='.png':assert not re.search(forbidden,f.read_text()),f
     assert set(OUT.rglob('*.json')) == ({OUT / KNOWLEDGE / 'catalog.json'} if handbook_paths else set())
