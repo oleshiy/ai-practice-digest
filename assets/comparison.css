@@ -12,6 +12,7 @@
   gap: .55rem 2rem;
 }
 .comparison ul {margin: 1.4rem 0; padding: 0; list-style: none; font-size: .92rem}
+.comparison li:last-child {grid-column: 1 / -1}
 .comparison li {display: flex; align-items: baseline; gap: .6rem}
 .comparison b {
   display: inline-grid;
@@ -54,6 +55,11 @@
 .permalink {display: inline-block; padding: .35rem 0}
 .versions {row-gap: 1.35rem}
 .versions section {padding-top: .5rem}
+.versions section[data-version="e"] {
+  grid-column: 1 / -1;
+  width: min(100%, 750px);
+  margin-inline: auto;
+}
 .versions b {float: left; margin-right: .55rem}
 .versions h3 {margin: 0 0 .7rem; font-size: 1.18rem; line-height: 1.4}
 .versions h3 a {color: var(--ink); text-decoration-color: #9eb4de}
@@ -67,7 +73,7 @@
 @media (max-width: 600px) {
   .comparison {padding-top: 1rem}
   .controls {display: grid; grid-template-columns: 1fr; gap: .4rem; padding-block: .4rem}
-  .controls div {display: grid; grid-template-columns: 1.35fr repeat(4, 1fr)}
+  .controls div {display: grid; grid-template-columns: 1.15fr repeat(5, 1fr); gap: 3px}
   .controls button {padding: 0; min-width: 0}
   .controls select {width: 100%}
   .comparison article {scroll-margin-top: 7rem}

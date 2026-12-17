@@ -115,9 +115,10 @@ def check_comparison(page, rendered):
     assert '../../2026-12-16-daily.html' in page.links
     groups = re.findall(r'<article id="([^"]+)".*?>(.*?)</article>', rendered, re.S)
     assert len(groups) == 39, 'incomplete comparison'
+    assert re.findall(r'<button value="([a-z]+)"', rendered) == ['all', *'abcde'], 'comparison modes'
     for anchor, group in groups:
         assert '#' + anchor in page.links
-        assert re.findall(r'data-version="(.)"', group) == list('abcd'), anchor
+        assert re.findall(r'data-version="(.)"', group) == list('abcde'), anchor
     notes = (ROOT / 'compare/2026-12-16/notes.md').read_text().strip().split('\n\n')
     expected_notes = dict(zip([key.removeprefix('## ') for key in notes[::2]], notes[1::2], strict=True))
     rendered_notes = {}
@@ -127,7 +128,7 @@ def check_comparison(page, rendered):
                 assert version == 'a' and anchor not in rendered_notes, anchor
                 rendered_notes[anchor] = unescape(note)
     assert rendered_notes == expected_notes, 'misplaced or missing clarifications'
-    for letter in 'abcd':
+    for letter in 'abcde':
         source = (ROOT / 'compare/2026-12-16' / f'{letter.upper()}.md').read_text()
         versions = re.findall(fr'<section data-version="{letter}">(.*?)</section>', rendered, re.S)
         assert Page(''.join(versions)).links == [url for _, url in LINK.findall(source)], letter

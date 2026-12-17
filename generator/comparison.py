@@ -12,6 +12,7 @@ VERSIONS = {
     'b': ('Б', 'Автор и содержательный редактор'),
     'c': ('В', 'Литературная редактура Б'),
     'd': ('Г', 'Финальная стилистическая правка В'),
+    'e': ('Д', 'Новая редакция. Заголовки проверили отдельно от текста'),
 }
 # Permanent story links in the order of the original edition.
 ANCHORS = """
@@ -57,8 +58,8 @@ def clarifications(text):
 def page(root, inline):
     notes = clarifications((root / PATH / 'notes.md').read_text())
     editions = [stories((root / PATH / f'{key.upper()}.md').read_text()) for key in VERSIONS]
-    title = '39 новостей в четырёх версиях'
-    description = 'Сравните четыре версии каждой из 39 новостей за 16 декабря 2026 года или прочитайте выпуск в одной редакции.'
+    title = '39 новостей в пяти версиях'
+    description = 'Сравните пять версий каждой из 39 новостей за 16 декабря 2026 года или прочитайте выпуск в одной редакции.'
     legend = ''.join(f'<li><b>{label}</b>{note}</li>' for label, note in VERSIONS.values())
     modes = ''.join(f'<button value="{key}" aria-label="{label}. {note}">{label}</button>'
                     for key, (label, note) in VERSIONS.items())
