@@ -3,6 +3,7 @@ from pathlib import Path
 import html,json,re,shutil
 from hashlib import sha256
 from datetime import date
+from . import notes
 from .calendar import calendar_pages
 from .handbook import (handbook_pages, HARNESS_PATH, COMPARE_PATH, COMPARE_SOURCE,
                        INDEX as HANDBOOK, PATHS as HANDBOOK_PATHS)
@@ -127,7 +128,7 @@ def figure_asset(url):
         raise ValueError("Figure asset must be a PNG image")
     return source
 
-def markdown(text,*,toc_sections=False,reserved_heading_ids=(),heading_ids=(),compact=False,legacy_heading_map=None,finding_ids=None,sources_by_anchor=None,block_anchors=()):
+def markdown(text,*,toc_sections=False,reserved_heading_ids=(),heading_ids=(),compact=False,legacy_heading_map=None,finding_ids=None,sources_by_anchor=None,block_anchors=(),tables=False):
     """Render paragraphs and numbered entries with indented continuation paragraphs."""
     # Older issues use unnumbered paragraphs and lists for individual articles.
     def block_id(kind, line):
@@ -153,6 +154,12 @@ def markdown(text,*,toc_sections=False,reserved_heading_ids=(),heading_ids=(),co
     while i<len(lines):
         line=lines[i]
         if not line.strip():i+=1;continue
+        if tables and line.startswith('|'):
+            start = i
+            while i < len(lines) and lines[i].startswith('|'):
+                i += 1
+            blocks.append(notes.table(lines[start:i], inline))
+            continue
         if line.startswith('!['):
             image=FIGURE.fullmatch(line)
             if not image or i+1>=len(lines) or not lines[i+1].startswith('Подпись: '):
@@ -236,7 +243,9 @@ def frame(title,description,body,path):
     if path == HARNESS_PATH:
         return head + asset('handbook-nav.css') + body
     resources = asset('style.css')
-    if path.startswith(HANDBOOK):
+    if path.startswith('notes/'):
+        resources += notes.HEAD
+    elif path.startswith(HANDBOOK):
         resources += asset('handbook.css') + asset('handbook-nav.css')
     elif path == GRAPH:
         resources += ''.join(asset(name) for name in GRAPH_ASSETS)
@@ -304,6 +313,10 @@ def build():
             image=FIGURE.fullmatch(line)
             if image:
                 source=figure_asset(image[2]);shutil.copyfile(source,OUT/image[2])
+    for path, title, body in notes.pages(ROOT, markdown):
+        folder = OUT / path
+        folder.mkdir(parents=True)
+        (folder / 'index.html').write_text(frame(title, title, body, path), encoding='utf-8')
     for filename, title, body in calendar_pages(EDITIONS):
         canonical = '' if filename == 'index.html' else filename
         description = ('Русские дайджесты о применении искусственного интеллекта.'

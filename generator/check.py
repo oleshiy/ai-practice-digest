@@ -2,6 +2,7 @@
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urljoin,urlsplit,unquote
+from . import notes
 from .handbook import INDEX, PATHS, HARNESS_PATH, COMPARE_PATH, COMPARE_SOURCE, chapters
 from .knowledge import load_nodes, harness_hashes
 from .kb_ui import catalog_json, catalog_paths
@@ -151,7 +152,11 @@ def check():
                 assert graph.graph_nodes[key].get(field) == node.get(field), ('graph data differ', key, field)
         for name in LIBRARY_ASSETS:
             assert (OUT/'assets'/name).read_bytes() == (ROOT/'assets'/name).read_bytes(), name
-    expected = edition_paths | aliases | set(by_month) | handbook_paths | knowledge_paths | {'index.html', 'archive.html', '404.html'}
+    note_paths = {path + 'index.html' for path, _ in notes.sources(ROOT)}
+    for name in note_paths:
+        head = (OUT / name).read_text().partition('</head>')[0]
+        assert '<meta name="robots" content="noindex,nofollow">' in head, name
+    expected = note_paths | edition_paths | aliases | set(by_month) | handbook_paths | knowledge_paths | {'index.html', 'archive.html', '404.html'}
     assert set(pages) == expected, set(pages) ^ expected
     dynamic_hashes = harness_hashes(ROOT) if HARNESS_PATH in PATHS else set()
     assert (INDEX in pages['index.html'].links) == bool(handbook_paths)
@@ -204,6 +209,7 @@ def check():
                 if not target or target.endswith('/'):
                     target += 'index.html'
                 assert target in pages,(name,link)
+                assert target == name or target not in note_paths, ('link to unlisted note', name, link)
                 if u.fragment:
                     fragment = unquote(u.fragment)
                     if target == HARNESS_PATH + 'index.html' and fragment in dynamic_hashes:
@@ -249,7 +255,7 @@ def check():
             missing = {url for url in source_links if not url.startswith(BASE)} - sources_by_page[e['slug']+'.html']
             assert not missing, (e['slug'], 'missing graph sources', sorted(missing))
     forbidden=r'n8n-ai-digest|/Users/|runtime/monthly|material_id|unit_id|record_hash|github_pat_|ghp_[A-Za-z0-9]{20}|BEGIN .*PRIVATE KEY'
-    for folder in [ROOT/'content',ROOT/'handbook',ROOT/'knowledge',OUT]:
+    for folder in [ROOT/'content',ROOT/'handbook',ROOT/'knowledge',ROOT/'notes',OUT]:
         for f in folder.rglob('*'):
             if f.is_file() and f.suffix!='.png':assert not re.search(forbidden,f.read_text()),f
     assert set(OUT.rglob('*.json')) == ({OUT / KNOWLEDGE / 'catalog.json'} if handbook_paths else set())

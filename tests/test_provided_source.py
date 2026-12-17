@@ -60,8 +60,8 @@ def run(site,name):
 
 with tempfile.TemporaryDirectory() as temporary:
     site=Path(temporary)/'site'
-    shutil.copytree(ROOT,site,ignore=shutil.ignore_patterns('.git','_site','__pycache__','content'))
-    # This fixture replaces the entire archive, including the editions linked from Handbook.
+    shutil.copytree(ROOT,site,ignore=shutil.ignore_patterns('.git','_site','__pycache__','content','notes'))
+    # This fixture replaces the entire archive, including the editions linked from Handbook and standalone notes.
     config = site / 'generator/handbook.py'
     config.write_text(re.sub(r'^SLUGS = .*$', 'SLUGS = ()', config.read_text(), flags=re.M))
     (site/'content').mkdir()
